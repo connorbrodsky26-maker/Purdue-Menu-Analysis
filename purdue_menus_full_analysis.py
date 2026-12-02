@@ -4,11 +4,18 @@ import json
 import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Optional
-import requests as rq
-from datetime import datetime, timedelta
-from zoneinfo import ZoneInfo
+from datetime import datetime, timedelta, timezone
 
-PURDUE_TZ = ZoneInfo("America/Indiana/Indianapolis")
+try:
+    import requests as rq
+except ImportError:
+    rq = None
+
+try:
+    from zoneinfo import ZoneInfo
+    PURDUE_TZ = ZoneInfo("America/Indiana/Indianapolis")
+except Exception:
+    PURDUE_TZ = timezone(timedelta(hours=-5))
 
 
 def get_purdue_now() -> datetime:
@@ -1038,7 +1045,9 @@ _GLOBAL_ITEM_DETAIL_CACHE: dict[str, dict] = {}
 _DETAIL_CACHE_LOCK = threading.Lock()
 
 
-def _get_thread_session() -> rq.Session:
+def _get_thread_session():
+    if rq is None:
+        raise RuntimeError("requests library is not installed in this environment")
     if not hasattr(_thread_local, 'session'):
         session = rq.Session()
         session.headers.update({'Accept': 'application/json'})
@@ -1050,6 +1059,8 @@ def _get_thread_session() -> rq.Session:
 
 
 def _fetch_single_item_detail(item_id: str) -> tuple[str, Optional[dict]]:
+    if rq is None:
+        return item_id, None
     with _DETAIL_CACHE_LOCK:
         if item_id in _GLOBAL_ITEM_DETAIL_CACHE:
             return item_id, _GLOBAL_ITEM_DETAIL_CACHE[item_id]
@@ -1069,6 +1080,8 @@ def _fetch_single_item_detail(item_id: str) -> tuple[str, Optional[dict]]:
 
 
 def fetch_detailed_purdue_menu(location: str, target_date: Optional[str] = None) -> list[dict]:
+    if rq is None:
+        return []
     date_str = target_date or get_purdue_now().strftime('%Y-%m-%d')
     url = f'https://api.hfs.purdue.edu/menus/v2/locations/{location}/{date_str}'
     session = _get_thread_session()

@@ -1,0 +1,58 @@
+name: Deploy Feast to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  schedule:
+    # Refresh Purdue dining menus every morning (4:15 AM EST / 5:15 AM EDT)
+    - cron: '15 9 * * *'
+    # Mid-morning check in case Purdue updates same-day lunch/dinner hours
+    - cron: '15 14 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install minimal build dependencies
+        run: pip install requests jinja2
+
+      - name: Build static Feast site & pre-compute Purdue menus
+        run: python build_static_site.py --out _site --days 2
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '_site'
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

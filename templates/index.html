@@ -15,9 +15,9 @@
   <meta property="og:type" content="website" />
 
   <title>Feast — Campus Dining</title>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=6" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=6" />
-  <link rel="manifest" href="/manifest.webmanifest?v=6" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=6" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=6" />
+  <link rel="manifest" href="./manifest.webmanifest?v=6" />
   <style>
     :root {
       --bg: #F7F3EE;
@@ -2736,7 +2736,9 @@
           </div>
           <button type="button" class="btn-terracotta" onclick="submitFeedback()">Send Note</button>
           <div id="fbStatus" style="font-size:0.78rem; font-weight:800; color:var(--leaf); display:none;"></div>
+          {% if not static_mode %}
           <a href="/feedback" target="_blank" style="display:block; margin-top:0.45rem; font-size:0.76rem; font-weight:750; color:var(--text-muted); text-decoration:none; text-align:center; padding:0.25rem 0;">View Feedback Dashboard &rarr;</a>
+          {% endif %}
         </div>
       </div>
 
@@ -2748,6 +2750,7 @@
   </aside>
 
   <script>
+    const IS_STATIC_SITE = {{ 'true' if static_mode else 'false' }};
     const STORAGE_KEY = 'feast_prefs_v8';
     const TOUR_SEEN_KEY = 'feast_tour_seen_v1';
     const SWIPE_HINT_DISMISSED_KEY = 'feast_swipe_hint_dismissed_v1';
@@ -3841,19 +3844,24 @@
       };
 
       try {
-        const res = await fetch('/api/recommend', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json();
+        let data;
+        if (IS_STATIC_SITE) {
+          data = await fetchStaticRecommendations(payload, statusTextEl);
+        } else {
+          const res = await fetch('/api/recommend', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          data = await res.json();
 
-        if (!res.ok) {
-          errorBanner.textContent = data.error || 'Could not load meals.';
-          errorBanner.style.display = 'block';
-          statusTextEl.textContent = 'Check settings';
-          notifyMealsLoaded();
-          return;
+          if (!res.ok) {
+            errorBanner.textContent = data.error || 'Could not load meals.';
+            errorBanner.style.display = 'block';
+            statusTextEl.textContent = 'Check settings';
+            notifyMealsLoaded();
+            return;
+          }
         }
 
         document.getElementById('greetingTitle').textContent = pickMotivation(data.timestamp);
@@ -3905,10 +3913,248 @@
       }
     }
 
+    /* ==========================================================================
+       STATIC GITHUB PAGES ENGINE (Pre-computed Instant JSON + Lazy Pyodide)
+       ========================================================================== */
+    let _staticManifestPromise = null;
+    const _staticBundleCache = {};
+    const _staticDailyMenuCache = {};
+    let _pyodideEnginePromise = null;
+
+    function getPurdueDateTime(simTimeRaw) {
+      const now = new Date();
+      const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/Indiana/Indianapolis',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      }).formatToParts(now);
+
+      const map = {};
+      for (const p of parts) {
+        map[p.type] = p.value;
+      }
+      const year = map.year;
+      const month = map.month;
+      const day = map.day;
+      let hour = parseInt(map.hour, 10) % 24;
+      let minute = parseInt(map.minute, 10);
+
+      if (simTimeRaw) {
+        const clean = String(simTimeRaw).trim().toLowerCase();
+        const m12 = clean.match(/^(\d{1,2}):(\d{2})\s*(am|pm)$/);
+        const m24 = clean.match(/^(\d{1,2}):(\d{2})$/);
+        if (m12) {
+          let h = parseInt(m12[1], 10);
+          const min = parseInt(m12[2], 10);
+          const mer = m12[3];
+          if (h >= 1 && h <= 12 && min >= 0 && min <= 59) {
+            if (mer === 'pm' && h !== 12) h += 12;
+            if (mer === 'am' && h === 12) h = 0;
+            hour = h;
+            minute = min;
+          }
+        } else if (m24) {
+          const h = parseInt(m24[1], 10);
+          const min = parseInt(m24[2], 10);
+          if (h >= 0 && h <= 23 && min >= 0 && min <= 59) {
+            hour = h;
+            minute = min;
+          }
+        }
+      }
+
+      const ampm = hour >= 12 ? 'PM' : 'AM';
+      const hour12 = (hour % 12) || 12;
+      const dateStr = `${year}-${month}-${day}`;
+      const displayTime = `${String(hour12).padStart(2, '0')}:${String(minute).padStart(2, '0')} ${ampm}`;
+      return {
+        dateStr,
+        hour,
+        minute,
+        totalMinutes: hour * 60 + minute,
+        timestamp: `${dateStr} ${displayTime}`
+      };
+    }
+
+    async function loadStaticManifest() {
+      if (!_staticManifestPromise) {
+        _staticManifestPromise = fetch(`./data/manifest.json?t=${Math.floor(Date.now() / 300000)}`)
+          .then(r => {
+            if (!r.ok) throw new Error('Could not load static menu manifest.');
+            return r.json();
+          });
+      }
+      return _staticManifestPromise;
+    }
+
+    async function loadStaticBundle(dateStr, filterKey) {
+      const cacheKey = `${dateStr}:${filterKey}`;
+      if (!_staticBundleCache[cacheKey]) {
+        const res = await fetch(`./data/${dateStr}/${filterKey}.json`);
+        if (!res.ok) throw new Error(`Missing precomputed bundle ${cacheKey}`);
+        _staticBundleCache[cacheKey] = await res.json();
+      }
+      return _staticBundleCache[cacheKey];
+    }
+
+    async function loadStaticDailyMenu(dateStr) {
+      if (!_staticDailyMenuCache[dateStr]) {
+        const res = await fetch(`./data/${dateStr}/daily_menu.json`);
+        if (!res.ok) throw new Error(`Missing daily menu for ${dateStr}`);
+        _staticDailyMenuCache[dateStr] = await res.json();
+      }
+      return _staticDailyMenuCache[dateStr];
+    }
+
+    async function ensurePyodideEngine(statusTextEl) {
+      if (!_pyodideEnginePromise) {
+        _pyodideEnginePromise = (async () => {
+          if (statusTextEl) statusTextEl.textContent = 'Loading custom filter engine...';
+          if (typeof window.loadPyodide !== 'function') {
+            await new Promise((resolve, reject) => {
+              const s = document.createElement('script');
+              s.src = 'https://cdn.jsdelivr.net/pyodide/v0.27.5/full/pyodide.js';
+              s.onload = resolve;
+              s.onerror = () => reject(new Error('Could not load Pyodide runtime.'));
+              document.head.appendChild(s);
+            });
+          }
+          const pyodide = await window.loadPyodide({
+            indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.27.5/full/'
+          });
+          const pySrcRes = await fetch('./py/purdue_menus_full_analysis.py');
+          if (!pySrcRes.ok) throw new Error('Could not load recommendation module.');
+          const pySrc = await pySrcRes.text();
+          pyodide.FS.writeFile('purdue_menus_full_analysis.py', pySrc);
+          await pyodide.runPythonAsync(`
+import json
+from datetime import datetime
+import purdue_menus_full_analysis as feast_engine
+
+def _run_browser_recommend(items_json, health_intensity, filters_json, year, month, day, hour, minute):
+    items = json.loads(items_json)
+    filters = json.loads(filters_json)
+    dt = datetime(int(year), int(month), int(day), int(hour), int(minute), tzinfo=feast_engine.PURDUE_TZ)
+    res = feast_engine.recommend_meals(
+        health_intensity=health_intensity,
+        dri_enabled=False,
+        dietary_filters=filters,
+        current_time=dt,
+        prebuilt_items=items,
+    )
+    return json.dumps(res)
+          `);
+          return pyodide;
+        })().catch(err => {
+          _pyodideEnginePromise = null;
+          throw err;
+        });
+      }
+      return _pyodideEnginePromise;
+    }
+
+    async function fetchStaticRecommendations(payload, statusTextEl) {
+      const manifest = await loadStaticManifest();
+      const dt = getPurdueDateTime(payload.sim_time);
+      const dateStr = (manifest.available_dates && manifest.available_dates.includes(dt.dateStr))
+        ? dt.dateStr
+        : manifest.default_date;
+
+      const filters = (payload.dietary_filters || []).map(f => String(f).trim().toLowerCase()).filter(Boolean);
+      const mode = payload.health_intensity || 'High';
+      const precomputed = new Set(manifest.precomputed_filters || []);
+
+      // Instant fast path: 0 filters OR 1 pre-computed dietary filter
+      if (filters.length === 0 || (filters.length === 1 && precomputed.has(filters[0]))) {
+        const filterKey = filters.length === 0 ? 'default' : `filter_${filters[0]}`;
+        const bundle = await loadStaticBundle(dateStr, filterKey);
+        const intervals = bundle.intervals || [];
+        let matched = intervals.find(iv => dt.totalMinutes >= iv.start_min && dt.totalMinutes < iv.end_min);
+        if (!matched && intervals.length > 0) {
+          matched = intervals[intervals.length - 1];
+        }
+        if (!matched || !matched.modes || !matched.modes[mode]) {
+          throw new Error('No meal data available for this window.');
+        }
+
+        const cloned = JSON.parse(JSON.stringify(matched.modes[mode]));
+        cloned.timestamp = dt.timestamp;
+
+        // Refresh "Closes at ..." vs "<Meal> until ..." dynamically based on exact current minute
+        if (Array.isArray(cloned.recommendations)) {
+          for (const rec of cloned.recommendations) {
+            if (rec.is_open_now && typeof rec.end_minutes === 'number' && rec.closing_time) {
+              const minsLeft = rec.end_minutes - dt.totalMinutes;
+              if (minsLeft <= 30) {
+                rec.hours_status = `Closes at ${rec.closing_time}`;
+              } else if (rec.meal_period) {
+                rec.hours_status = `${rec.meal_period} until ${rec.closing_time}`;
+              }
+            }
+          }
+        }
+        return cloned;
+      }
+
+      // Full multi-filter path: run exact Python recommendation engine via Pyodide in browser
+      const [pyodide, menuData] = await Promise.all([
+        ensurePyodideEngine(statusTextEl),
+        loadStaticDailyMenu(dateStr)
+      ]);
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const fn = pyodide.globals.get('_run_browser_recommend');
+      const resultJson = fn(
+        JSON.stringify(menuData.items || []),
+        mode,
+        JSON.stringify(filters),
+        y,
+        m,
+        d,
+        dt.hour,
+        dt.minute
+      );
+      return JSON.parse(resultJson);
+    }
+
+    async function initStaticVisitCounter() {
+      const usersCountEl = document.getElementById('usersTodayCount');
+      if (!usersCountEl) return;
+      const dt = getPurdueDateTime('');
+      const key = `feast-purdue-visits-${dt.dateStr}`;
+      try {
+        const res = await fetch(`https://countapi.mileshilliard.com/api/v1/hit/${encodeURIComponent(key)}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (typeof data.value === 'number') {
+            usersCountEl.textContent = String(data.value);
+            return;
+          }
+        }
+      } catch (e) {}
+      if (usersCountEl.textContent === '—') {
+        usersCountEl.textContent = '1';
+      }
+    }
+
     async function submitFeedback() {
       const msg = document.getElementById('fb_message').value.trim();
       const status = document.getElementById('fbStatus');
       if (!msg) return;
+
+      if (IS_STATIC_SITE) {
+        const category = document.getElementById('fb_category').value;
+        const title = encodeURIComponent(`[Feast ${category}] User Feedback`);
+        const body = encodeURIComponent(`**Category:** ${category}\n\n${msg}`);
+        window.open(`https://github.com/connorbrodsky26-maker/Purdue-Menu-Analysis/issues/new?title=${title}&body=${body}`, '_blank', 'noopener');
+        status.textContent = 'Opened feedback form on GitHub!';
+        status.style.display = 'block';
+        document.getElementById('fb_message').value = '';
+        return;
+      }
 
       try {
         const res = await fetch('/api/feedback', {
@@ -4047,6 +4293,9 @@
           updateDockUI();
           updateBadgeCount();
         });
+      }
+      if (IS_STATIC_SITE) {
+        initStaticVisitCounter();
       }
       fetchRecommendations();
     });
