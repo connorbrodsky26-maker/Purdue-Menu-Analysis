@@ -1083,8 +1083,25 @@ def fetch_detailed_purdue_menu(location: str, target_date: Optional[str] = None)
     if 'Meals' not in data or not data['Meals']:
         return []
 
-    unique_item_ids = set()
+    active_meals = []
     for meal in data['Meals']:
+        meal_status = str(meal.get('Status') or '').strip().lower()
+        if meal_status and meal_status != 'open':
+            continue
+        hours_obj = meal.get('Hours')
+        if not isinstance(hours_obj, dict):
+            continue
+        start_time = str(hours_obj.get('StartTime') or '').strip()
+        end_time = str(hours_obj.get('EndTime') or '').strip()
+        if not start_time or not end_time:
+            continue
+        active_meals.append((meal, start_time, end_time, meal_status or 'open'))
+
+    if not active_meals:
+        return []
+
+    unique_item_ids = set()
+    for meal, _, _, _ in active_meals:
         for station in meal.get('Stations', []):
             for item in station.get('Items', []):
                 item_id = item.get('ID')
@@ -1111,11 +1128,8 @@ def fetch_detailed_purdue_menu(location: str, target_date: Optional[str] = None)
 
     normalized_items = []
 
-    for meal in data['Meals']:
+    for meal, start_time, end_time, meal_status in active_meals:
         meal_period = meal.get('Name', 'Unknown')
-        hours_obj = meal.get('Hours') or {}
-        start_time = hours_obj.get('StartTime', '')
-        end_time = hours_obj.get('EndTime', '')
 
         for station in meal.get('Stations', []):
             station_name = station.get('Name', 'Unknown')
@@ -1169,6 +1183,7 @@ def fetch_detailed_purdue_menu(location: str, target_date: Optional[str] = None)
                 base_record = {
                     'location': location,
                     'meal_period': meal_period,
+                    'meal_status': meal_status,
                     'hours_status': 'Unknown',
                     'closing_time': '',
                     'start_time': start_time,
@@ -1193,6 +1208,7 @@ def fetch_detailed_purdue_menu(location: str, target_date: Optional[str] = None)
 
 
 _IN_MEMORY_DAILY_MENU_CACHE: dict[tuple[str, tuple[str, ...]], list[dict]] = {}
+MENU_CACHE_VERSION = 2
 
 
 def get_daily_menus(
@@ -1217,17 +1233,17 @@ def get_daily_menus(
                 raw_cache = json.load(f)
 
             if isinstance(raw_cache, dict):
+                cached_version = raw_cache.get('cache_version')
                 cached_date = raw_cache.get('date')
                 cached_locs = set(raw_cache.get('locations') or [])
                 cached_items = raw_cache.get('items') or []
-                if cached_date == date_str and allowed_set.issubset(cached_locs) and cached_items:
+                if (
+                    cached_version == MENU_CACHE_VERSION
+                    and cached_date == date_str
+                    and allowed_set.issubset(cached_locs)
+                    and cached_items
+                ):
                     filtered = [it for it in cached_items if it.get('location') in allowed_set]
-                    hydrated = hydrate_missing_macros(filtered, inject_permanent_staples=True)
-                    _IN_MEMORY_DAILY_MENU_CACHE[mem_key] = hydrated
-                    return list(hydrated), True
-            elif isinstance(raw_cache, list) and raw_cache:
-                filtered = [it for it in raw_cache if it.get('location') in allowed_set]
-                if filtered:
                     hydrated = hydrate_missing_macros(filtered, inject_permanent_staples=True)
                     _IN_MEMORY_DAILY_MENU_CACHE[mem_key] = hydrated
                     return list(hydrated), True
@@ -1249,6 +1265,7 @@ def get_daily_menus(
     if hydrated_items:
         try:
             envelope = {
+                'cache_version': MENU_CACHE_VERSION,
                 'date': date_str,
                 'locations': target_locations,
                 'items': hydrated_items,
@@ -1475,14 +1492,16 @@ def filter_open_locations(
     upcoming_items = []
 
     for item in items:
+        meal_status = str(item.get('meal_status') or '').strip().lower()
+        if meal_status and meal_status != 'open':
+            continue
+
         meal_period = item.get('meal_period', 'Meal')
-        raw_start = item.get('start_time', '')
-        raw_end = item.get('end_time', '')
+        raw_start = str(item.get('start_time') or '').strip()
+        raw_end = str(item.get('end_time') or '').strip()
 
         if not raw_start or not raw_end:
-            fallback_win = DEFAULT_MEAL_WINDOWS.get(meal_period.strip().lower())
-            if fallback_win:
-                raw_start, raw_end = fallback_win
+            continue
 
         start_dt = _parse_api_time(raw_start, today)
         end_dt = _parse_api_time(raw_end, today)
@@ -1504,17 +1523,14 @@ def filter_open_locations(
             else:
                 updated['hours_status'] = f'{meal_period} until {formatted_end}'
             updated['closing_time'] = formatted_end
+            updated['is_open_now'] = True
             open_items.append(updated)
         elif start_dt > now:
-            seconds_until_open = (start_dt - now).total_seconds()
             updated = dict(item)
             updated['closing_time'] = formatted_end
-            if seconds_until_open <= 4500:
-                updated['hours_status'] = f'Opens at {formatted_start}'
-                open_items.append(updated)
-            else:
-                updated['hours_status'] = f'Opens at {formatted_start}'
-                upcoming_items.append((start_dt, updated))
+            updated['hours_status'] = f'Closed · Opens at {formatted_start}'
+            updated['is_open_now'] = False
+            upcoming_items.append((start_dt, updated))
 
     if open_items:
         return open_items
@@ -3625,6 +3641,7 @@ def build_optimal_plates(
                 'location': location,
                 'hours_status': loc_items[0].get('hours_status', 'Open now'),
                 'closing_time': loc_items[0].get('closing_time', ''),
+                'is_open_now': bool(loc_items[0].get('is_open_now', True)),
                 'score': 0.0,
                 'combos': [],
                 'items': [],
@@ -3858,6 +3875,7 @@ def build_optimal_plates(
             'location': location,
             'hours_status': loc_items[0]['hours_status'],
             'closing_time': loc_items[0]['closing_time'],
+            'is_open_now': bool(loc_items[0].get('is_open_now', True)),
             'score': top_combo['score'],
             'combos': formatted_combos,
             'items': top_combo['items'],
@@ -3939,6 +3957,9 @@ def recommend_meals(
         )
 
     open_items = filter_open_locations(all_items, current_time=now)
+    open_now_locations = {i['location'] for i in open_items if i.get('is_open_now', True)}
+    open_locations_count = len(open_now_locations)
+    all_courts_closed = open_locations_count == 0
 
     recommendations = build_optimal_plates(
         open_items=open_items,
@@ -3950,6 +3971,12 @@ def recommend_meals(
         top_n=None,
     )
 
+    if all_courts_closed:
+        if recommendations:
+            greeting_sub = 'All dining courts are currently closed. Previewing the next upcoming meal.'
+        else:
+            greeting_sub = 'All dining courts are closed for now. Check back before the next meal.'
+
     return {
         'timestamp': now.strftime('%Y-%m-%d %I:%M %p'),
         'greeting_title': greeting_title,
@@ -3959,7 +3986,8 @@ def recommend_meals(
         'health_intensity': health_intensity,
         'dietary_filters': dietary_filters or [],
         'targets': targets,
-        'open_locations_count': len({i['location'] for i in open_items}),
+        'open_locations_count': open_locations_count,
+        'all_courts_closed': all_courts_closed,
         'recommendations': recommendations,
     }
 

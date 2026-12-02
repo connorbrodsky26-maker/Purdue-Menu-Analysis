@@ -132,6 +132,10 @@
       flex-shrink: 0;
     }
 
+    .live-dot.closed {
+      background: #9CA3AF;
+    }
+
     .header-pills-group {
       display: inline-flex;
       align-items: center;
@@ -544,6 +548,36 @@
       border-radius: 50%;
       background: #6EE7B7;
       display: inline-block;
+    }
+
+    .banner-open-dot.is-closed {
+      background: #FCD34D;
+    }
+
+    .closed-preview-notice {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0.65rem 1rem;
+      margin: 0 auto 1rem;
+      max-width: 680px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      box-shadow: var(--shadow-sm);
+      text-align: center;
+    }
+
+    .closed-preview-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #F59E0B;
+      flex-shrink: 0;
     }
 
     .card-header {
@@ -2728,6 +2762,7 @@
     let activeMode = 'High';
     let selectedHall = 'ALL';
     let lastRecommendations = [];
+    let lastAllCourtsClosed = false;
     let activeComboIndices = {};
     let isInitialLoad = true;
     let swipeHintTimer = null;
@@ -3274,6 +3309,7 @@
       const effectivePure = isPure || activeMode === 'Extreme';
       const bannerClass = effectivePure ? 'pure-mode mode-extreme' : (activeMode === 'High' ? 'mode-high' : (activeMode === 'Low' ? 'mode-low' : 'mode-mid'));
       const plateTypeLabel = effectivePure ? 'Pure Health Stack' : (activeMode === 'High' ? 'Healthy Plate' : (activeMode === 'Low' ? 'Yummy Plate' : 'Balanced Plate'));
+      const dotClosedClass = rec.is_open_now === false ? ' is-closed' : '';
 
       if (!rec.combos || rec.combos.length === 0) {
         const emptyReason = rec.no_qualifying_reason || (effectivePure
@@ -3286,7 +3322,7 @@
             <article class="meal-card empty-hall-card" data-location="${escapeHtml(rec.location)}">
               <div class="card-hall-banner ${bannerClass}">
                 <div class="banner-hall-name">${escapeHtml(rec.location)}</div>
-                <span class="banner-open-pill"><span class="banner-open-dot"></span>${escapeHtml(rec.hours_status || 'Open now')}</span>
+                <span class="banner-open-pill"><span class="banner-open-dot${dotClosedClass}"></span>${escapeHtml(rec.hours_status || 'Open now')}</span>
               </div>
               <div class="empty-hall-body">
                 <div class="empty-hall-icon-wrap" aria-hidden="true">
@@ -3454,7 +3490,7 @@
             <div>
               <div class="card-hall-banner ${bannerClass}">
                 <div class="banner-hall-name">${escapeHtml(rec.location)}</div>
-                <span class="banner-open-pill"><span class="banner-open-dot"></span>${escapeHtml(rec.hours_status || 'Open now')}</span>
+                <span class="banner-open-pill"><span class="banner-open-dot${dotClosedClass}"></span>${escapeHtml(rec.hours_status || 'Open now')}</span>
               </div>
 
               <div class="card-header">
@@ -3537,6 +3573,21 @@
       const isPure = document.getElementById('pure_health_mode').checked;
 
       if (!recs || recs.length === 0) {
+        if (lastAllCourtsClosed) {
+          container.innerHTML = `
+            <div class="empty-state-card">
+              <div class="empty-state-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+              </div>
+              <h3>All dining courts are closed right now</h3>
+              <p>Purdue dining courts have finished serving for now. Check back before the next meal period for fresh recommendations.</p>
+            </div>
+          `;
+          return;
+        }
         container.innerHTML = `
           <div class="empty-state-card">
             <div class="empty-state-icon" aria-hidden="true">
@@ -3596,8 +3647,11 @@
       } catch (e) {}
 
       const gridClass = visibleRecs.length === 1 ? 'cards-grid single-focus' : 'cards-grid';
+      const closedPreviewHtml = lastAllCourtsClosed
+        ? `<div class="closed-preview-notice"><span class="closed-preview-dot" aria-hidden="true"></span><span>All dining courts are currently closed — previewing the next upcoming meal.</span></div>`
+        : '';
 
-      container.innerHTML = `<div class="${gridClass}">${visibleRecs.map((rec, idx) => {
+      container.innerHTML = `${closedPreviewHtml}<div class="${gridClass}">${visibleRecs.map((rec, idx) => {
         const currentIdx = activeComboIndices[rec.location] || 0;
         const showAffordance = !hintDismissed && idx === 0;
         return `<div class="court-card-wrap" style="animation-delay: ${idx * 0.06}s;" data-wrap-location="${escapeHtml(rec.location)}">${buildSingleCardHtml(rec, currentIdx, isPure, showAffordance)}</div>`;
@@ -3804,7 +3858,12 @@
 
         document.getElementById('greetingTitle').textContent = pickMotivation(data.timestamp);
         const count = data.open_locations_count || 0;
+        lastAllCourtsClosed = Boolean(data.all_courts_closed || count === 0);
         statusTextEl.textContent = count > 0 ? `${count} open now` : 'Courts closed';
+        const statusDotEl = document.querySelector('#liveStatusPill .live-dot');
+        if (statusDotEl) {
+          statusDotEl.classList.toggle('closed', count === 0);
+        }
 
         if (typeof data.users_today === 'number') {
           const usersCountEl = document.getElementById('usersTodayCount');

@@ -615,6 +615,91 @@ class TestFeastRecommendationEngine(unittest.TestCase):
         finally:
             app_module._redis_client = orig_client
 
+    def test_closed_lunch_courts_not_shown_as_open(self):
+        """Courts opening at 11:00 AM must NOT show as open at 10:15 AM when only Windsor (10:00 AM) is open."""
+        windsor_lunch = _make_item(
+            'Grilled Chicken Breast', location='Windsor',
+            start_time='10:00:00', end_time='14:00:00', meal_period='Lunch'
+        )
+        ford_lunch = _make_item(
+            'Baked Salmon', location='Ford',
+            start_time='11:00:00', end_time='14:00:00', meal_period='Lunch'
+        )
+        hillenbrand_closed = _make_item(
+            'Roast Turkey', location='Hillenbrand',
+            start_time='11:00:00', end_time='14:00:00', meal_period='Lunch'
+        )
+        hillenbrand_closed['meal_status'] = 'closed'
+
+        wiley_no_hours = _make_item(
+            'Steak Fajitas', location='Wiley',
+            start_time='', end_time='', meal_period='Lunch'
+        )
+
+        # At 10:15 AM: only Windsor is actually open
+        at_1015 = datetime(2026, 12, 2, 10, 15, tzinfo=PURDUE_TZ)
+        open_1015 = filter_open_locations(
+            [windsor_lunch, ford_lunch, hillenbrand_closed, wiley_no_hours],
+            current_time=at_1015,
+        )
+        self.assertEqual({it['location'] for it in open_1015}, {'Windsor'})
+        self.assertTrue(all(it['is_open_now'] for it in open_1015))
+
+        # At 11:30 AM: Windsor and Ford are open, but Closed Hillenbrand and no-hours Wiley must remain excluded
+        at_1130 = datetime(2026, 12, 2, 11, 30, tzinfo=PURDUE_TZ)
+        open_1130 = filter_open_locations(
+            [windsor_lunch, ford_lunch, hillenbrand_closed, wiley_no_hours],
+            current_time=at_1130,
+        )
+        self.assertEqual({it['location'] for it in open_1130}, {'Windsor', 'Ford'})
+        self.assertTrue(all(it['is_open_now'] for it in open_1130))
+
+    def test_no_meal_period_bleeding_and_zero_open_count_when_all_closed(self):
+        """Ensure upcoming meals never bleed into active meals, and all-closed preview reports 0 open courts."""
+        earhart_breakfast = _make_item(
+            'Scrambled Eggs', location='Earhart',
+            start_time='07:00:00', end_time='10:00:00', meal_period='Breakfast'
+        )
+        earhart_lunch = _make_item(
+            'Grilled Chicken Breast', location='Earhart',
+            start_time='11:00:00', end_time='14:00:00', meal_period='Lunch'
+        )
+        hillenbrand_late_lunch = _make_item(
+            'Turkey Wrap', location='Hillenbrand',
+            start_time='14:00:00', end_time='17:00:00', meal_period='Late Lunch'
+        )
+        hillenbrand_lunch = _make_item(
+            'Baked Cod', location='Hillenbrand',
+            start_time='11:00:00', end_time='14:00:00', meal_period='Lunch'
+        )
+
+        # At 9:50 AM: only Breakfast at Earhart should appear (no 11:00 AM Lunch bleed)
+        at_0950 = datetime(2026, 12, 2, 9, 50, tzinfo=PURDUE_TZ)
+        res_0950 = filter_open_locations([earhart_breakfast, earhart_lunch], current_time=at_0950)
+        self.assertEqual(len(res_0950), 1)
+        self.assertEqual(res_0950[0]['meal_period'], 'Breakfast')
+
+        # At 1:00 PM: only Lunch at Hillenbrand should appear (no 2:00 PM Late Lunch bleed)
+        at_1300 = datetime(2026, 12, 2, 13, 0, tzinfo=PURDUE_TZ)
+        res_1300 = filter_open_locations([hillenbrand_lunch, hillenbrand_late_lunch], current_time=at_1300)
+        self.assertEqual(len(res_1300), 1)
+        self.assertEqual(res_1300[0]['meal_period'], 'Lunch')
+
+        # At 10:15 AM when NO court is open (e.g. Saturday between Breakfast and 11 AM Lunch):
+        # Preview upcoming 11 AM Lunch with is_open_now=False and open_locations_count=0
+        at_1015_closed = datetime(2026, 12, 5, 10, 15, tzinfo=PURDUE_TZ)
+        rec = recommend_meals(
+            health_intensity='Mid',
+            current_time=at_1015_closed,
+            prebuilt_items=[earhart_breakfast, earhart_lunch],
+        )
+        self.assertEqual(rec['open_locations_count'], 0)
+        self.assertTrue(rec['all_courts_closed'])
+        self.assertEqual(len(rec['recommendations']), 1)
+        self.assertFalse(rec['recommendations'][0]['is_open_now'])
+        self.assertIn('Closed · Opens at 11:00 am', rec['recommendations'][0]['hours_status'])
+
 
 if __name__ == '__main__':
     unittest.main()
+
