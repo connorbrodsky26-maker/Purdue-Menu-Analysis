@@ -45,19 +45,27 @@ def fetch_detailed_purdue_menu(location):
                         if detail_res.status_code == 200:
                             detail_data = detail_res.json()
 
-                            # Extract serving size
-                            serving_size = detail_data.get('ServingSize', 'N/A')
-                            serving_unit = detail_data.get('ServingUnit', '')
-                            output.append(f'      Serving Size: {serving_size} {serving_unit}')
+                            # Extract nutritional information & serving size
+                            nutrients = detail_data.get('Nutrition') or detail_data.get('Nutrients') or []
+                            serving_size = (detail_data.get('ServingSize') or '').strip()
+                            serving_unit = (detail_data.get('ServingUnit') or '').strip()
+                            if not serving_size:
+                                for n in nutrients:
+                                    if (n.get('Name') or '').strip().lower() == 'serving size':
+                                        serving_size = str(n.get('LabelValue') or n.get('Value') or 'N/A').strip()
+                                        break
+                            if not serving_size:
+                                serving_size = 'N/A'
+                            output.append(f'      Serving Size: {serving_size} {serving_unit}'.rstrip())
 
-                            # Extract nutritional information
-                            nutrients = detail_data.get('Nutrients', [])
                             nutr_strs = []
                             for n in nutrients:
                                 name = n.get('Name')
-                                value = n.get('Value')
-                                unit = n.get('Unit')
-                                nutr_strs.append(f'{name}: {value} {unit}')
+                                if (name or '').strip().lower() == 'serving size':
+                                    continue
+                                value = n.get('Value') if n.get('Value') is not None else n.get('LabelValue')
+                                unit = n.get('Unit') or ''
+                                nutr_strs.append(f'{name}: {value} {unit}'.strip())
 
                             if nutr_strs:
                                 output.append(f'      Nutrients -> {", ".join(nutr_strs)}')

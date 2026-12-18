@@ -13,6 +13,12 @@ from purdue_menus_full_analysis import (
     _detect_cooking_method,
     _detect_flavor_tags,
     _assess_ingredient_certainty,
+    _extract_nutrition_from_detail,
+    _passes_dietary_filters,
+    _is_whole_fruit,
+    _is_station_header,
+    hydrate_missing_macros,
+    ensure_campus_permanent_staples,
     CAMPUS_PERMANENT_SALAD_STAPLES,
     CAMPUS_PERMANENT_BREAKFAST_STAPLES,
     _unpack_composite_items,
@@ -698,6 +704,250 @@ class TestFeastRecommendationEngine(unittest.TestCase):
         self.assertEqual(len(rec['recommendations']), 1)
         self.assertFalse(rec['recommendations'][0]['is_open_now'])
         self.assertIn('Closed · Opens at 11:00 am', rec['recommendations'][0]['hours_status'])
+
+    def test_purdue_nutrition_array_extraction_and_bulk_serving_guard(self):
+        detail = {
+            'Ingredients': 'Chicken Breast, Olive Oil, Sea Salt',
+            'NutritionReady': True,
+            'Nutrition': [
+                {'Name': 'Serving Size', 'LabelValue': '4 Oz Serving'},
+                {'Name': 'Calories', 'Value': 162.4, 'LabelValue': '162'},
+                {'Name': 'Calories from fat', 'Value': None, 'LabelValue': '36'},
+                {'Name': 'Total fat', 'Value': 4.1, 'LabelValue': '4g'},
+                {'Name': 'Total Carbohydrate', 'Value': 0.5, 'LabelValue': '1g'},
+                {'Name': 'Sugar', 'Value': 0.2, 'LabelValue': '0g'},
+                {'Name': 'Added Sugar', 'Value': 0.0, 'LabelValue': '0g'},
+                {'Name': 'Protein', 'Value': 28.7, 'LabelValue': '29g'},
+            ],
+        }
+        parsed = _extract_nutrition_from_detail(detail)
+        self.assertTrue(parsed['has_api_nutrients'])
+        self.assertEqual(parsed['serving_size'], '4 Oz Serving')
+        self.assertAlmostEqual(parsed['calories'], 162.4)
+        self.assertAlmostEqual(parsed['protein'], 28.7)
+        self.assertAlmostEqual(parsed['fat'], 4.1)
+        self.assertAlmostEqual(parsed['carbs'], 0.5)
+        self.assertAlmostEqual(parsed['sugar'], 0.2)
+        self.assertAlmostEqual(parsed['added_sugar'], 0.0)
+        self.assertFalse(parsed['is_bulk_serving'])
+
+        bulk_detail = {
+            'Ingredients': 'Enriched Flour, Salt',
+            'NutritionReady': True,
+            'Nutrition': [
+                {'Name': 'Serving Size', 'LabelValue': '1/10th Case'},
+                {'Name': 'Calories', 'Value': 1250.0},
+                {'Name': 'Protein', 'Value': 49.5},
+            ],
+        }
+        bulk_parsed = _extract_nutrition_from_detail(bulk_detail)
+        self.assertTrue(bulk_parsed['is_bulk_serving'])
+        self.assertFalse(bulk_parsed['has_api_nutrients'])
+        self.assertEqual(bulk_parsed['calories'], 0.0)
+        self.assertEqual(bulk_parsed['protein'], 0.0)
+
+    def test_word_boundary_fallback_macro_matching(self):
+        raw = [
+            _make_item('Pancakes', calories=0.0, protein=0.0, carbs=0.0, fat=0.0, sugar=0.0, ingredients='Flour, Milk, Eggs'),
+            _make_item('Sliced Banana Peppers', calories=0.0, protein=0.0, carbs=0.0, fat=0.0, sugar=0.0, ingredients='Banana Peppers, Vinegar'),
+            _make_item('Chocolate Candy Piece Cookie', calories=0.0, protein=0.0, carbs=0.0, fat=0.0, sugar=0.0, ingredients='Flour, Sugar, Chocolate'),
+            _make_item('Hamburger Bun', calories=0.0, protein=0.0, carbs=0.0, fat=0.0, sugar=0.0, ingredients='Wheat Flour, Yeast'),
+            _make_item('Chicken Thighs in Honey Lime Glaze', calories=0.0, protein=0.0, carbs=0.0, fat=0.0, sugar=0.0, ingredients='Chicken Thighs, Honey, Lime'),
+            _make_item('Shrimp Fettuccine Alfredo', calories=0.0, protein=0.0, carbs=0.0, fat=0.0, sugar=0.0, ingredients='Pasta, Cream, Shrimp'),
+        ]
+        hydrated = {it['name']: it for it in hydrate_missing_macros(raw)}
+        self.assertEqual(hydrated['Pancakes']['calories'], 220.0)
+        self.assertEqual(hydrated['Sliced Banana Peppers']['calories'], 15.0)
+        self.assertEqual(hydrated['Chocolate Candy Piece Cookie']['calories'], 210.0)
+        self.assertEqual(hydrated['Hamburger Bun']['calories'], 130.0)
+        self.assertEqual(hydrated['Hamburger Bun']['protein'], 4.0)
+        self.assertEqual(hydrated['Chicken Thighs in Honey Lime Glaze']['protein'], 26.0)
+        self.assertEqual(hydrated['Shrimp Fettuccine Alfredo']['carbs'], 46.0)
+
+    def test_classification_and_header_filtering(self):
+        veggie_burger = _make_item('Veggie Burger', calories=190, protein=11, carbs=22, fat=8, ingredients='Black Beans, Mushrooms, Soy', is_vegetarian=True, is_vegan=True)
+        dessert_pizza = _make_item('Dessert Pizza', calories=310, protein=5, carbs=46, fat=12, ingredients='Dough, Sugar, Icing')
+        pineapple_rice = _make_item('Pineapple Fried Rice', calories=205, protein=4.3, carbs=44.5, fat=3.0, ingredients='Rice, Pineapple, Peas')
+        bacon_bits = _make_item('Bacon Bits', calories=35, protein=3, carbs=0.5, fat=2.5, ingredients='Bacon')
+        fajita_bar = _make_item('Chicken Fajita Bar', calories=0, protein=0, carbs=0, fat=0, ingredients='N/A')
+        pizza_toppers = _make_item('Pizza Toppers ', calories=0, protein=0, carbs=0, fat=0, ingredients='N/A')
+
+        self.assertEqual(classify_food_item(veggie_burger), 'sandwich')
+        self.assertEqual(classify_food_item(dessert_pizza), 'dessert')
+        self.assertFalse(_is_whole_fruit(pineapple_rice['name'].lower()))
+        self.assertEqual(classify_food_item(pineapple_rice), 'carb_base')
+        self.assertEqual(classify_food_item(bacon_bits), 'condiment')
+        self.assertTrue(_is_station_header(fajita_bar))
+        self.assertTrue(_is_station_header(pizza_toppers))
+        self.assertEqual(classify_food_item(fajita_bar), 'exclude')
+        self.assertEqual(classify_food_item(pizza_toppers), 'exclude')
+
+    def test_dietary_filters_vegetarian_safety_and_vegan_coverage(self):
+        shrimp_pasta = _make_item(
+            'Shrimp Fettuccine Alfredo',
+            location='Wiley',
+            meal_period='Dinner',
+            start_time='17:00:00',
+            end_time='21:00:00',
+            calories=440, protein=20, carbs=48, fat=19,
+            ingredients='Fettuccine, Tail-Off Shrimp, Cream, Parmesan',
+            allergens=['gluten', 'milk', 'shellfish', 'wheat'],
+            is_vegetarian=True,
+            is_vegan=False,
+        )
+        veg_nugget = _make_item(
+            'Vegetarian Chicken Nugget',
+            location='Hillenbrand',
+            meal_period='Dinner',
+            start_time='17:00:00',
+            end_time='21:00:00',
+            calories=280, protein=18, carbs=20, fat=12,
+            ingredients='Mycoprotein, Wheat Flour, Canola Oil',
+            allergens=['gluten', 'wheat'],
+            is_vegetarian=True,
+            is_vegan=False,
+        )
+        self.assertFalse(_passes_dietary_filters(shrimp_pasta, ['vegetarian']))
+        self.assertTrue(_passes_dietary_filters(veg_nugget, ['vegetarian']))
+
+        by_req_burger = _make_item(
+            'Vegetarian Burger',
+            location='Earhart',
+            station='By Request',
+            meal_period='Dinner',
+            start_time='17:00:00',
+            end_time='21:00:00',
+            calories=190, protein=11, carbs=22, fat=8,
+            ingredients='Black Beans, Mushrooms, Soy Flour',
+            allergens=['soy'],
+            is_vegetarian=True,
+            is_vegan=True,
+        )
+        refried_beans = _make_item(
+            'Refried Beans',
+            location='Earhart',
+            station='La Fonda',
+            meal_period='Dinner',
+            start_time='17:00:00',
+            end_time='21:00:00',
+            calories=130, protein=7.5, carbs=22, fat=1.0,
+            ingredients='Pinto Beans, Water, Salt',
+            is_vegetarian=True,
+            is_vegan=True,
+        )
+        spaghetti = _make_item(
+            'Spaghetti',
+            location='Earhart',
+            station='Clickbait',
+            meal_period='Dinner',
+            start_time='17:00:00',
+            end_time='21:00:00',
+            calories=344, protein=11.3, carbs=68, fat=2.0,
+            ingredients='Semolina Wheat, Durum Wheat Flour',
+            allergens=['gluten', 'wheat'],
+            is_vegetarian=True,
+            is_vegan=True,
+        )
+        roasted_veg = _make_item(
+            'Roasted Broccoli',
+            location='Earhart',
+            station='Sides',
+            meal_period='Dinner',
+            start_time='17:00:00',
+            end_time='21:00:00',
+            calories=45, protein=3.0, carbs=8.0, fat=0.5,
+            ingredients='Broccoli, Olive Oil, Salt',
+            is_vegetarian=True,
+            is_vegan=True,
+        )
+        dinner_time = datetime(2026, 12, 17, 18, 0, tzinfo=PURDUE_TZ)
+        res_vegan = recommend_meals(
+            health_intensity='Mid',
+            dietary_filters=['vegan'],
+            current_time=dinner_time,
+            prebuilt_items=[by_req_burger, spaghetti, refried_beans, roasted_veg],
+        )
+        self.assertEqual(len(res_vegan['recommendations']), 1)
+        self.assertGreaterEqual(len(res_vegan['recommendations'][0]['combos']), 1)
+
+    def test_trace_sugar_savory_meat_and_hall_accurate_staples(self):
+        carved_ham = _make_item(
+            'Carved Ham',
+            location='Hillenbrand',
+            station='SafeBytes - Top 9 Free',
+            calories=133.3, protein=20.0, carbs=2.7, fat=4.5, sugar=2.7,
+            ingredients='Ham (Ham Cured With: Water, Salt, Sugar, Sodium Lactate)',
+        )
+        carved_ham['added_sugar'] = 0.0
+        ok_high, _, _ = evaluate_item_health(carved_ham, 'High')
+        ok_extreme, _, _ = evaluate_item_health(carved_ham, 'Extreme')
+        self.assertTrue(ok_high)
+        self.assertTrue(ok_extreme)
+
+        syrup_ham = _make_item(
+            'Maple Glazed Ham',
+            location='Hillenbrand',
+            calories=200, protein=18, carbs=16, fat=6, sugar=12.0,
+            ingredients='Ham, High Fructose Corn Syrup, Brown Sugar',
+        )
+        syrup_ham['added_sugar'] = 10.0
+        ok_syrup, _, _ = evaluate_item_health(syrup_ham, 'High')
+        self.assertFalse(ok_syrup)
+
+        earhart_bf = _make_item(
+            'Scrambled Eggs', location='Earhart', station='Granite Grill',
+            meal_period='Breakfast', start_time='07:00:00', end_time='10:00:00',
+            calories=155, protein=11, carbs=1, fat=12, ingredients='Whole Eggs'
+        )
+        stapled = ensure_campus_permanent_staples([earhart_bf])
+        injected_stations = {it['station'] for it in stapled if it.get('is_staple')}
+        self.assertNotIn('BoilerQ', injected_stations)
+        self.assertNotIn('Salami and Swiss', injected_stations)
+        self.assertIn('Granite Grill', injected_stations)
+        self.assertIn('Oatmeal Bar', injected_stations)
+
+    def test_score_clamping_clean_flag_swap_sync_and_macro_consistency(self):
+        fried_chicken = _make_item(
+            'Crispy Fried Chicken', location='Ford', station='Grill',
+            calories=320, protein=26, carbs=16, fat=16,
+            ingredients='Chicken, Wheat Flour, Soybean Oil, Salt',
+        )
+        cookie = _make_item(
+            'Chocolate Chip Cookie', location='Ford', station='Sugar Hill',
+            calories=210, protein=2.5, carbs=28, fat=10, sugar=16,
+            ingredients='Flour, Sugar, Butter, Chocolate Chips',
+        )
+        fries = _make_item(
+            'Waffle Fries', location='Ford', station='Grill',
+            calories=240, protein=3, carbs=32, fat=11,
+            ingredients='Potatoes, Canola Oil, Salt',
+        )
+        lunch_time = datetime(2026, 12, 17, 12, 30, tzinfo=PURDUE_TZ)
+        res_low = recommend_meals(health_intensity='Low', current_time=lunch_time, prebuilt_items=[fried_chicken, cookie, fries])
+        rec = res_low['recommendations'][0]
+        self.assertLessEqual(rec['score'], 100.0)
+        top_combo = rec['combos'][0]
+        self.assertEqual(rec['score'], top_combo['score'])
+        self.assertFalse(any(it['is_clean_ingredient'] for it in top_combo['items']))
+        self.assertAlmostEqual(top_combo['totals']['calories'], sum(it['calories'] for it in top_combo['items']), places=1)
+        self.assertAlmostEqual(top_combo['totals']['protein'], sum(it['protein'] for it in top_combo['items']), places=1)
+
+        # Cross-court swap sync: two halls with identical top anchor should keep rec['score'] == combos[0]['score']
+        shared_p1 = _make_item('Grilled Chicken Breast', location='Earhart', calories=185, protein=35, carbs=0, fat=4, ingredients='Chicken Breast, Salt')
+        shared_c1 = _make_item('Jasmine Rice', location='Earhart', calories=205, protein=4.3, carbs=44.5, fat=0.4, ingredients='Jasmine Rice, Water')
+        shared_p2 = _make_item('Grilled Chicken Breast', location='Windsor', calories=185, protein=35, carbs=0, fat=4, ingredients='Chicken Breast, Salt')
+        shared_c2 = _make_item('Jasmine Rice', location='Windsor', calories=205, protein=4.3, carbs=44.5, fat=0.4, ingredients='Jasmine Rice, Water')
+        alt_p2 = _make_item('Baked Salmon', location='Windsor', calories=235, protein=25, carbs=0, fat=14.5, ingredients='Salmon, Lemon, Salt')
+        alt_c2 = _make_item('Quinoa', location='Windsor', calories=220, protein=8, carbs=39, fat=3.5, ingredients='Quinoa, Water')
+        res_swap = recommend_meals(
+            health_intensity='High',
+            current_time=lunch_time,
+            prebuilt_items=[shared_p1, shared_c1, shared_p2, shared_c2, alt_p2, alt_c2],
+        )
+        for hall_rec in res_swap['recommendations']:
+            if hall_rec.get('combos'):
+                self.assertEqual(hall_rec['score'], hall_rec['combos'][0]['score'])
+                self.assertLessEqual(hall_rec['score'], 100.0)
 
 
 if __name__ == '__main__':

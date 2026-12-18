@@ -148,14 +148,45 @@ FALLBACK_MACROS = {
 }
 
 ORDERED_KEYWORD_MACROS = [
-    # 1. Filled Sandwiches, Burgers, Wraps & Burritos
+    # 1. Standalone buns, rolls, breads, and bakery items (MUST come before filled burgers/sandwiches)
+    ('hamburger bun', (130.0, 4.0, 24.0, 2.0, 3.0)),
+    ('hot dog bun', (120.0, 4.0, 22.0, 2.0, 3.0)),
+    ('brioche bun', (150.0, 4.5, 26.0, 3.0, 4.0)),
+    ('sub roll', (180.0, 6.0, 34.0, 2.0, 3.0)),
+    ('hoagie roll', (180.0, 6.0, 34.0, 2.0, 3.0)),
+    ('dinner roll', (110.0, 3.5, 20.0, 2.0, 2.0)),
+    ('english muffin', (130.0, 5.0, 25.0, 1.0, 2.0)),
+    ('spring roll', (100.0, 2.5, 14.0, 4.0, 1.5)),
+    ('egg roll', (180.0, 5.0, 22.0, 8.0, 2.0)),
+    ('bagel', (250.0, 9.0, 48.0, 1.5, 5.0)),
+    ('croissant', (230.0, 5.0, 26.0, 12.0, 6.0)),
+    ('biscuit', (210.0, 4.0, 25.0, 10.0, 3.0)),
+    ('pita', (165.0, 5.5, 33.0, 1.0, 1.0)),
+    ('naan', (260.0, 8.0, 45.0, 5.0, 3.0)),
+    ('tortilla chips', (140.0, 2.0, 19.0, 6.5, 0.5)),
+    ('tortilla casserole', (320.0, 14.0, 34.0, 14.0, 4.0)),
+    ('tortilla', (140.0, 4.0, 24.0, 3.0, 1.0)),
+    ('bread', (140.0, 5.0, 26.0, 2.0, 3.0)),
+    ('bun', (130.0, 4.0, 24.0, 2.0, 3.0)),
+    ('roll', (130.0, 4.0, 24.0, 2.0, 2.0)),
+    ('cracker', (60.0, 1.5, 10.0, 1.5, 0.5)),
+
+    # 2. Garnishes, peppers, and small toppings (MUST come before fruit/meat keywords like 'banana' or 'bacon')
+    ('bacon bits', (35.0, 3.0, 0.5, 2.5, 0.0)),
+    ('banana pepper', (15.0, 0.5, 3.0, 0.1, 1.0)),
+    ('jalapeno pepper', (10.0, 0.3, 2.0, 0.1, 1.0)),
+    ('whipped butter', (100.0, 0.1, 0.0, 11.5, 0.0)),
+    ('butter', (100.0, 0.1, 0.0, 11.5, 0.0)),
+
+    # 3. Filled Sandwiches, Burgers, Wraps & Burritos
     ('chicken sandwich', (440.0, 30.0, 42.0, 16.0, 5.0)),
     ('turkey sandwich', (410.0, 28.0, 42.0, 13.0, 5.0)),
     ('ham sandwich', (420.0, 26.0, 42.0, 15.0, 5.0)),
     ('roast beef sandwich', (450.0, 30.0, 42.0, 16.0, 5.0)),
     ('pulled pork sandwich', (480.0, 28.0, 46.0, 18.0, 9.0)),
     ('fish sandwich', (430.0, 24.0, 44.0, 17.0, 5.0)),
-    ('veggie burger', (390.0, 18.0, 44.0, 14.0, 5.0)),
+    ('vegetarian burger', (210.0, 12.0, 22.0, 8.0, 2.0)),
+    ('veggie burger', (210.0, 12.0, 22.0, 8.0, 2.0)),
     ('cheeseburger', (510.0, 30.0, 38.0, 25.0, 5.0)),
     ('hamburger', (450.0, 27.0, 37.0, 20.0, 5.0)),
     ('burger', (460.0, 27.0, 38.0, 21.0, 5.0)),
@@ -167,25 +198,12 @@ ORDERED_KEYWORD_MACROS = [
     ('wrap', (430.0, 23.0, 42.0, 17.0, 4.0)),
     ('sandwich', (430.0, 25.0, 42.0, 16.0, 5.0)),
 
-    # 2. Standalone buns, breads, and bakery items
-    ('hamburger bun', (130.0, 4.0, 24.0, 2.0, 3.0)),
-    ('hot dog bun', (120.0, 4.0, 22.0, 2.0, 3.0)),
-    ('brioche bun', (150.0, 4.5, 26.0, 3.0, 4.0)),
-    ('sub roll', (180.0, 6.0, 34.0, 2.0, 3.0)),
-    ('hoagie roll', (180.0, 6.0, 34.0, 2.0, 3.0)),
-    ('dinner roll', (110.0, 3.5, 20.0, 2.0, 2.0)),
-    ('english muffin', (130.0, 5.0, 25.0, 1.0, 2.0)),
-    ('bagel', (250.0, 9.0, 48.0, 1.5, 5.0)),
-    ('croissant', (230.0, 5.0, 26.0, 12.0, 6.0)),
-    ('biscuit', (210.0, 4.0, 25.0, 10.0, 3.0)),
-    ('pita', (165.0, 5.5, 33.0, 1.0, 1.0)),
-    ('naan', (260.0, 8.0, 45.0, 5.0, 3.0)),
-    ('tortilla', (140.0, 4.0, 24.0, 3.0, 1.0)),
-    ('bread', (140.0, 5.0, 26.0, 2.0, 3.0)),
-    ('bun', (130.0, 4.0, 24.0, 2.0, 3.0)),
-    ('roll', (130.0, 4.0, 24.0, 2.0, 2.0)),
+    # 4. Breakfast griddles & pastries (MUST come before 'cake' or generic sweets)
+    ('pancake', (220.0, 5.0, 35.0, 7.0, 7.0)),
+    ('waffle', (240.0, 6.0, 34.0, 9.0, 8.0)),
+    ('french toast', (260.0, 7.0, 36.0, 9.0, 10.0)),
 
-    # 3. Desserts, pastries, and baked sweets
+    # 5. Desserts, pastries, and baked sweets
     ('apple pie', (320.0, 2.5, 46.0, 14.0, 24.0)),
     ('peach cobbler', (310.0, 3.0, 48.0, 12.0, 26.0)),
     ('cherry pie', (325.0, 2.5, 47.0, 14.5, 25.0)),
@@ -199,26 +217,14 @@ ORDERED_KEYWORD_MACROS = [
     ('ice cream', (230.0, 4.0, 28.0, 12.0, 22.0)),
     ('pudding', (180.0, 3.0, 30.0, 5.0, 20.0)),
 
-    # 4. Dips, sauces, condiments, and spreads
-    ('queso dip', (220.0, 8.0, 10.0, 16.0, 2.0)),
-    ('queso', (210.0, 8.0, 9.0, 16.0, 2.0)),
-    ('spinach dip', (230.0, 6.0, 11.0, 18.0, 2.0)),
-    ('dip', (190.0, 5.0, 12.0, 14.0, 2.0)),
-    ('gravy', (90.0, 2.0, 8.0, 5.5, 1.0)),
-    ('glaze', (85.0, 0.2, 20.0, 0.2, 16.0)),
-    ('syrup', (110.0, 0.0, 28.0, 0.0, 24.0)),
-    ('dressing', (110.0, 0.5, 4.0, 10.0, 3.0)),
-    ('aioli', (140.0, 0.5, 1.0, 15.0, 0.5)),
-    ('ketchup', (20.0, 0.2, 5.0, 0.0, 4.0)),
-    ('mustard', (10.0, 0.5, 1.0, 0.5, 0.0)),
-    ('salsa', (20.0, 0.8, 4.0, 0.2, 2.0)),
-    ('sauce', (80.0, 1.5, 10.0, 4.0, 5.0)),
-    ('olive oil', (120.0, 0.0, 0.0, 14.0, 0.0)),
-
-    # 5. Composite pasta, bowls, stir-fries, and dressed salads
+    # 6. Composite pasta, bowls, stir-fries, and dressed salads
     ('mac and cheese', (380.0, 15.0, 40.0, 18.0, 5.0)),
     ('macaroni and cheese', (380.0, 15.0, 40.0, 18.0, 5.0)),
+    ('shrimp fettuccine', (440.0, 20.0, 46.0, 19.0, 3.0)),
+    ('fettuccine alfredo', (440.0, 18.0, 48.0, 19.0, 3.0)),
     ('lasagna', (390.0, 22.0, 34.0, 18.0, 6.0)),
+    ('spaghetti', (260.0, 9.0, 50.0, 2.0, 2.0)),
+    ('fettuccine', (260.0, 9.0, 50.0, 2.0, 2.0)),
     ('pizza', (310.0, 13.0, 34.0, 13.0, 4.0)),
     ('grain bowl', (420.0, 18.0, 52.0, 14.0, 5.0)),
     ('rice bowl', (440.0, 22.0, 54.0, 14.0, 6.0)),
@@ -241,16 +247,21 @@ ORDERED_KEYWORD_MACROS = [
     ('macaroni salad', (240.0, 5.0, 30.0, 11.0, 5.0)),
     ('potato salad', (220.0, 4.0, 26.0, 11.0, 5.0)),
     ('fruit salad', (85.0, 1.0, 21.0, 0.3, 16.0)),
+    ('casserole', (320.0, 14.0, 34.0, 14.0, 4.0)),
 
-    # 6. Single proteins & dairy anchors
+    # 7. Single proteins & dairy anchors (MUST come before generic 'glaze' / 'sauce' so glazed meats match as meats)
     ('scrambled egg', (180.0, 12.0, 2.0, 13.5, 1.0)),
     ('hard boiled egg', (78.0, 6.3, 0.6, 5.3, 0.6)),
+    ('hard cooked egg', (155.0, 12.5, 1.1, 10.6, 1.1)),
     ('egg', (155.0, 12.5, 1.1, 10.6, 1.0)),
+    ('chicken sausage', (140.0, 11.0, 1.0, 9.5, 1.0)),
     ('grilled chicken breast', (185.0, 35.0, 0.0, 4.0, 0.0)),
+    ('chicken breast strip', (185.0, 35.0, 0.0, 4.0, 0.0)),
     ('chicken breast', (185.0, 35.0, 0.0, 4.0, 0.0)),
     ('chicken thigh', (225.0, 26.0, 0.0, 13.0, 0.0)),
     ('chicken drumstick', (215.0, 28.0, 2.0, 9.5, 0.0)),
     ('drumstick', (215.0, 28.0, 2.0, 9.5, 0.0)),
+    ('chicken wing', (210.0, 22.0, 1.0, 12.0, 0.0)),
     ('chickpea chole curry', (260.0, 14.0, 38.0, 5.0, 4.0)),
     ('chole curry', (260.0, 14.0, 38.0, 5.0, 4.0)),
     ('chana masala', (260.0, 14.0, 38.0, 5.0, 4.0)),
@@ -280,7 +291,24 @@ ORDERED_KEYWORD_MACROS = [
     ('cottage cheese', (120.0, 14.0, 5.0, 4.5, 4.0)),
     ('greek yogurt', (130.0, 15.0, 6.0, 4.0, 5.0)),
 
-    # 7. Legumes, grains, and complex carbohydrates
+    # 8. Dips, sauces, condiments, and spreads
+    ('queso dip', (220.0, 8.0, 10.0, 16.0, 2.0)),
+    ('queso', (210.0, 8.0, 9.0, 16.0, 2.0)),
+    ('spinach dip', (230.0, 6.0, 11.0, 18.0, 2.0)),
+    ('dip', (190.0, 5.0, 12.0, 14.0, 2.0)),
+    ('gravy', (90.0, 2.0, 8.0, 5.5, 1.0)),
+    ('glaze', (85.0, 0.2, 20.0, 0.2, 16.0)),
+    ('syrup', (110.0, 0.0, 28.0, 0.0, 24.0)),
+    ('dressing', (110.0, 0.5, 4.0, 10.0, 3.0)),
+    ('aioli', (140.0, 0.5, 1.0, 15.0, 0.5)),
+    ('ketchup', (20.0, 0.2, 5.0, 0.0, 4.0)),
+    ('mustard', (10.0, 0.5, 1.0, 0.5, 0.0)),
+    ('salsa', (20.0, 0.8, 4.0, 0.2, 2.0)),
+    ('alfredo', (160.0, 4.0, 6.0, 14.0, 1.0)),
+    ('sauce', (80.0, 1.5, 10.0, 4.0, 5.0)),
+    ('olive oil', (120.0, 0.0, 0.0, 14.0, 0.0)),
+
+    # 9. Legumes, grains, and complex carbohydrates
     ('garbanzo', (135.0, 7.3, 22.5, 2.1, 4.0)),
     ('chickpea', (135.0, 7.3, 22.5, 2.1, 4.0)),
     ('black bean', (130.0, 8.0, 23.0, 0.8, 1.0)),
@@ -288,6 +316,7 @@ ORDERED_KEYWORD_MACROS = [
     ('pinto bean', (130.0, 8.0, 23.0, 0.8, 1.0)),
     ('bean', (130.0, 7.5, 22.0, 1.0, 1.5)),
     ('lentil', (130.0, 9.0, 22.0, 0.5, 1.5)),
+    ('steamed edamame', (120.0, 11.0, 9.0, 5.0, 2.0)),
     ('edamame', (120.0, 11.0, 9.0, 5.0, 2.0)),
     ('brown rice', (216.0, 5.0, 44.8, 1.8, 0.7)),
     ('white rice', (205.0, 4.3, 44.5, 0.4, 0.1)),
@@ -304,7 +333,7 @@ ORDERED_KEYWORD_MACROS = [
     ('oatmeal', (160.0, 5.5, 28.0, 3.0, 1.0)),
     ('oat', (160.0, 5.5, 28.0, 3.0, 1.0)),
 
-    # 8. Vegetables and whole fruits
+    # 10. Vegetables and whole fruits
     ('spinach', (15.0, 1.7, 2.2, 0.2, 0.3)),
     ('romaine', (15.0, 1.2, 3.0, 0.2, 1.0)),
     ('mixed greens', (15.0, 1.5, 2.5, 0.2, 0.4)),
@@ -316,6 +345,7 @@ ORDERED_KEYWORD_MACROS = [
     ('cauliflower', (35.0, 2.5, 7.0, 0.3, 2.5)),
     ('zucchini', (30.0, 2.0, 6.0, 0.4, 3.0)),
     ('green bean', (45.0, 2.0, 9.0, 0.3, 3.0)),
+    ('monterey vegetables', (50.0, 2.0, 9.0, 1.0, 3.0)),
     ('vegetable', (50.0, 2.0, 9.0, 1.0, 3.0)),
     ('applesauce', (80.0, 0.3, 21.0, 0.2, 17.0)),
     ('watermelon', (65.0, 1.0, 16.0, 0.2, 13.0)),
@@ -341,10 +371,11 @@ ORDERED_KEYWORD_MACROS = [
     ('fruit cocktail', (75.0, 0.8, 19.0, 0.2, 14.0)),
     ('fruit salad', (75.0, 0.8, 19.0, 0.2, 14.0)),
     ('fruit', (75.0, 0.8, 19.0, 0.2, 14.0)),
-    ('chicken breast strip', (185.0, 35.0, 0.0, 4.0, 0.0)),
-    ('hard cooked egg', (155.0, 12.5, 1.1, 10.6, 1.1)),
-    ('steamed edamame', (120.0, 11.0, 9.0, 5.0, 2.0)),
-    ('monterey vegetables', (50.0, 2.0, 9.0, 1.0, 3.0)),
+]
+
+_ORDERED_KEYWORD_MACRO_REGEXES = [
+    (re.compile(rf'\b{re.escape(kw)}(?:s|es)?\b'), vals)
+    for kw, vals in ORDERED_KEYWORD_MACROS
 ]
 
 SEED_OILS = [
@@ -387,14 +418,19 @@ CHEMICAL_PRESERVATIVES = [
 ARTIFICIAL_ADDITIVES = ARTIFICIAL_DYES + CHEMICAL_PRESERVATIVES
 WHOLE_FRUIT_KEYWORDS = [
     'watermelon', 'mandarin', 'orange', 'apple', 'banana', 'berries',
-    'strawberry', 'blueberry', 'grapes', 'pineapple', 'cantaloupe', 'honeydew',
-    'fruit mix', 'fresh fruit', 'kiwi', 'peach', 'pear', 'plum', 'grapefruit',
-    'citrus', 'blackberry', 'raspberry', 'papaya', 'cherry', 'cherries', 'sour cherries'
+    'strawberry', 'strawberries', 'blueberry', 'blueberries', 'grapes',
+    'pineapple', 'cantaloupe', 'honeydew', 'fruit mix', 'fresh fruit',
+    'kiwi', 'peach', 'pear', 'plum', 'grapefruit', 'citrus',
+    'blackberry', 'blackberries', 'raspberry', 'raspberries',
+    'papaya', 'cherry', 'cherries', 'sour cherries'
 ]
 NON_WHOLE_FRUIT_MARKERS = [
     'sauce', 'syrup', 'juice', 'topping', 'filling', 'glaze', 'compote',
     'jam', 'jelly', 'canned', 'pie', 'crisp', 'cobbler', 'puree', 'powder',
-    'dried', 'candied', 'sugar'
+    'dried', 'candied', 'sugar', 'fried', 'rice', 'pepper', 'peppers',
+    'pizza', 'chicken', 'pork', 'salsa', 'curry', 'burger', 'sandwich',
+    'bagel', 'bread', 'pancake', 'waffle', 'smoothie', 'yogurt', 'oatmeal',
+    'bar', 'roll', 'bun', 'chips', 'cracker', 'relish', 'pickle'
 ]
 
 STATION_HEADER_NAMES = {
@@ -402,12 +438,21 @@ STATION_HEADER_NAMES = {
     'baked potato bar', 'omelet bar', 'waffle bar', 'cereal bar',
     'soup bar', 'toppings bar', 'condiment bar', 'pizza toppers',
     'waffle brinner bar', 'build your own pizza bar', 'bread and condiments',
-    'la fonda station'
+    'la fonda station', 'yogurt bar', 'grill toppers', 'international sauces',
+    'chicken fajita bar', 'flame grilled burger bar', 'sizzling pasta',
+    'build your own', 'salad bar selection'
 }
 DESSERT_KEYWORDS = [
     'pie', 'cake', 'cookie', 'brownie', 'cobbler', 'pudding',
     'ice cream', 'donut', 'muffin', 'pastry', 'tart', 'cupcake', 'gelato',
-    'italian ice', 'sherbet', 'sorbet'
+    'italian ice', 'sherbet', 'sorbet', 'dessert'
+]
+
+GARNISH_TOPPING_KEYWORDS = [
+    'bacon bits', 'crouton', 'jalapeno pepper', 'banana pepper',
+    'pickled onion', 'pickle relish', 'green onion', 'sliced onion',
+    'diced onion', 'chopped onion', 'scallion', 'saltine cracker',
+    'oyster cracker', 'sriracha', 'hot sauce'
 ]
 
 STANDALONE_CONDIMENT_KEYWORDS = [
@@ -530,7 +575,7 @@ PLANT_VEG_ANCHOR_KEYWORDS = [
 SPECIAL_ORDER_STATION_MARKERS = [
     'by request', 'upon request', 'special order', 'custom order',
     'made to order', 'made-to-order', 'omelet bar', 'omelette bar',
-    'stir fry bar', 'stir-fry bar', 'pasta bar',
+    'stir fry bar', 'stir-fry bar',
 ]
 
 SPECIAL_ORDER_ITEM_MARKERS = [
@@ -557,7 +602,7 @@ ANIMAL_BYPRODUCT_KEYWORDS = [
 ]
 
 PLANT_BASED_ANALOG_PATTERNS = [
-    r'\b(?:plant[- ]based|plant|vegan|vegetarian|meatless|faux|mock|imitation|soy|tofu|seitan|tempeh|cauliflower|jackfruit|mushroom|black\s+bean|chickpea|veggie|impossible|beyond|gardein|morningstar|quorn)\s+(?:chicken|chick\'?n|beef|pork|turkey|ham|bacon|sausage|steak|burger|meatball|pepperoni|salami|chorizo|bratwurst|hot\s+dog|gyro|barbacoa|carnitas|brisket|rib|wing|drumstick|tender|nugget|patty|crab|lobster|shrimp|fish|tuna|salmon|seafood)s?\b',
+    r'\b(?:plant[- ]based|plant|vegan|vegetarian|meatless|faux|mock|imitation|soy|tofu|seitan|tempeh|cauliflower|jackfruit|mushroom|black\s+bean|chickpea|veggie|impossible|beyond|gardein|morningstar|quorn)\s+(?:chicken|chick\'?n|chik|beef|pork|turkey|ham|bacon|sausage|steak|burger|meatball|pepperoni|salami|chorizo|bratwurst|hot\s+dog|gyro|barbacoa|carnitas|brisket|rib|wing|drumstick|tender|nugget|patty|crab|lobster|shrimp|fish|tuna|salmon|seafood)s?\b',
     r'\b(?:buffalo|bbq|barbecue|honey\s+mustard|korean|teriyaki)\s+cauliflower\s+(?:wing|bite|nugget|tender)s?\b',
     r'\bcauliflower\s+(?:wing|bite|nugget|tender)s?\b',
     r'\bplant[- ]based\b',
@@ -576,6 +621,82 @@ NON_DAIRY_EXCEPTION_PATTERNS = [
 # ==============================================================================
 # MODULE 1: API FETCHING, NORMALIZATION, CACHING & EXTERNAL MENU HOOK
 # ==============================================================================
+
+def _is_bulk_serving_size(serving_size: str) -> bool:
+    if not serving_size:
+        return False
+    return bool(re.search(
+        r'\b(?:case|cases|pan|pans|tray|trays|gallon|gallons|gal|quart|quarts|qt|bulk|hotel\s+pan)\b',
+        str(serving_size).lower(),
+    ))
+
+
+def _extract_nutrition_from_detail(detail_data: Optional[dict]) -> dict:
+    """Extracts macros, serving size, added sugar, and bulk-serving status from a Purdue item detail payload."""
+    calories = protein = carbs = fat = sugar = 0.0
+    added_sugar: Optional[float] = None
+    serving_size = 'N/A'
+    ingredients = 'N/A'
+    has_api_nutrients = False
+    nutrition_ready = False
+    is_bulk_serving = False
+
+    if detail_data:
+        raw_ss = (detail_data.get('ServingSize') or '').strip()
+        raw_unit = (detail_data.get('ServingUnit') or '').strip()
+        serving_size = f'{raw_ss} {raw_unit}'.strip() if (raw_ss or raw_unit) else 'N/A'
+        ingredients = (detail_data.get('Ingredients') or '').strip() or 'N/A'
+        nutrition_ready = bool(detail_data.get('NutritionReady'))
+
+        nutrients = detail_data.get('Nutrition') or detail_data.get('Nutrients') or []
+        for n in nutrients:
+            n_name = (n.get('Name') or '').strip().lower()
+            if n_name == 'serving size':
+                api_serving = n.get('LabelValue') or n.get('Value')
+                if api_serving and str(api_serving).strip().upper() not in ('N/A', 'NONE', ''):
+                    serving_size = str(api_serving).strip()
+                continue
+
+            raw_val = n.get('Value')
+            if raw_val is None:
+                raw_val = n.get('LabelValue')
+            n_val = _parse_numeric_value(raw_val)
+
+            if 'calorie' in n_name and 'fat' not in n_name:
+                calories = n_val
+                has_api_nutrients = True
+            elif 'protein' in n_name:
+                protein = n_val
+                has_api_nutrients = True
+            elif 'carbohydrate' in n_name:
+                carbs = n_val
+            elif n_name in ('total fat', 'fat'):
+                fat = n_val
+            elif n_name == 'added sugar':
+                added_sugar = n_val
+            elif n_name in ('sugar', 'total sugars', 'sugars'):
+                sugar = max(sugar, n_val)
+
+        if _is_bulk_serving_size(serving_size):
+            calories = protein = carbs = fat = sugar = 0.0
+            added_sugar = None
+            has_api_nutrients = False
+            is_bulk_serving = True
+
+    return {
+        'calories': calories,
+        'protein': protein,
+        'carbs': carbs,
+        'fat': fat,
+        'sugar': sugar,
+        'added_sugar': added_sugar,
+        'serving_size': serving_size,
+        'ingredients': ingredients,
+        'has_api_nutrients': has_api_nutrients,
+        'nutrition_ready': nutrition_ready,
+        'is_bulk_serving': is_bulk_serving,
+    }
+
 
 def _parse_numeric_value(raw_val) -> float:
     if raw_val is None:
@@ -624,12 +745,34 @@ def _extract_allergens_and_diet(detail_data: Optional[dict]) -> tuple[list[str],
     return list(dict.fromkeys(allergens)), is_vegetarian, is_vegan
 
 
+def _has_word(text: str, words: tuple[str, ...] | list[str]) -> bool:
+    if not text:
+        return False
+    return any(re.search(rf'\b{re.escape(w)}(?:s|es)?\b', text) for w in words)
+
+
+def _is_station_header(item: dict) -> bool:
+    name_lower = (item.get('name') or '').lower().strip()
+    if not name_lower:
+        return False
+    if name_lower in STATION_HEADER_NAMES:
+        return True
+    if name_lower == 'salad bar':
+        return True
+    ing = (item.get('ingredients') or '').strip()
+    has_missing_ing = (not ing or ing.upper() == 'N/A')
+    if has_missing_ing and item.get('nutrition_ready') is False:
+        if re.search(r'(?:\b(?:bar|toppers|station|condiments|sauces)\s*$|^build your own\b)', name_lower):
+            return True
+    return False
+
+
 def _match_fallback_macro(item_name: str) -> Optional[dict]:
     lower_name = item_name.lower().strip()
     if lower_name in FALLBACK_MACROS:
         return FALLBACK_MACROS[lower_name]
     for key, macros in FALLBACK_MACROS.items():
-        if key in lower_name:
+        if re.search(rf'\b{re.escape(key)}(?:s|es)?\b', lower_name):
             return macros
     return None
 
@@ -906,6 +1049,29 @@ def _unpack_composite_items(base_item: dict) -> list[dict]:
     return [base_item]
 
 
+SALAD_STATION_BY_HALL = {
+    'earhart': 'Salad Stop',
+    'ford': 'Salads',
+    'wiley': 'Fresh Tastes',
+    'windsor': 'Chelsea Garden',
+    'hillenbrand': 'Data Crunch',
+}
+BREAKFAST_HOT_STATION_BY_HALL = {
+    'earhart': 'Granite Grill',
+    'ford': 'BoilerQ',
+    'wiley': 'Classic Flavors',
+    'windsor': 'Regent Grill',
+    'hillenbrand': 'Breakfast Line',
+}
+BREAKFAST_OAT_STATION_BY_HALL = {
+    'earhart': 'Oatmeal Bar',
+    'ford': 'Salami and Swiss',
+    'wiley': 'Classic Flavors',
+    'windsor': 'Chelsea Garden',
+    'hillenbrand': 'Breakfast Bar',
+}
+
+
 def ensure_campus_permanent_staples(items: list[dict]) -> list[dict]:
     """
     Guarantees verified whole-food permanent campus staples exist for every dining court session:
@@ -932,6 +1098,10 @@ def ensure_campus_permanent_staples(items: list[dict]) -> list[dict]:
         end_time = session_items[0].get('end_time', '')
 
         item_names_lower = {it.get('name', '').lower() for it in session_items}
+        loc_lower = loc.strip().lower()
+        salad_station = SALAD_STATION_BY_HALL.get(loc_lower, 'Salad Bar')
+        bf_hot_station = BREAKFAST_HOT_STATION_BY_HALL.get(loc_lower, 'Breakfast Line')
+        bf_oat_station = BREAKFAST_OAT_STATION_BY_HALL.get(loc_lower, 'Oatmeal & Fruit Bar')
 
         # 1. Lunch / Dinner / Late Lunch / Brunch -> Salad Bar Staples
         if any(period in mp_lower for period in ('lunch', 'dinner', 'brunch')):
@@ -945,6 +1115,7 @@ def ensure_campus_permanent_staples(items: list[dict]) -> list[dict]:
                     staple_record.update({
                         'location': loc,
                         'meal_period': mp,
+                        'station': salad_station,
                         'hours_status': hours_status,
                         'closing_time': closing_time,
                         'start_time': start_time,
@@ -961,9 +1132,11 @@ def ensure_campus_permanent_staples(items: list[dict]) -> list[dict]:
                 for staple in CAMPUS_PERMANENT_BREAKFAST_STAPLES:
                     if staple['name'].lower() not in item_names_lower:
                         staple_record = dict(staple)
+                        mapped_station = bf_hot_station if 'egg' in staple['name'].lower() else bf_oat_station
                         staple_record.update({
                             'location': loc,
                             'meal_period': mp,
+                            'station': mapped_station,
                             'hours_status': hours_status,
                             'closing_time': closing_time,
                             'start_time': start_time,
@@ -1011,10 +1184,10 @@ def hydrate_missing_macros(items: list[dict], inject_permanent_staples: bool = F
         copy_item.setdefault('is_vegetarian', None)
         copy_item.setdefault('is_vegan', None)
         if copy_item['calories'] == 0.0 and copy_item['protein'] == 0.0:
-            name_lower = copy_item['name'].lower().strip()
-            if name_lower not in STATION_HEADER_NAMES:
-                for kw, (cal, pro, carb, fat, sug) in ORDERED_KEYWORD_MACROS:
-                    if kw in name_lower:
+            if not _is_station_header(copy_item):
+                name_lower = copy_item['name'].lower().strip()
+                for pattern, (cal, pro, carb, fat, sug) in _ORDERED_KEYWORD_MACRO_REGEXES:
+                    if pattern.search(name_lower):
                         copy_item['calories'] = cal
                         copy_item['protein'] = pro
                         copy_item['carbs'] = carb
@@ -1151,37 +1324,24 @@ def fetch_detailed_purdue_menu(location: str, target_date: Optional[str] = None)
                 item_name = item.get('Name', 'Unknown')
                 item_id = item.get('ID')
 
-                calories = protein = carbs = fat = sugar = 0.0
-                serving_size = 'N/A'
-                ingredients = 'N/A'
-                has_api_nutrients = False
-
                 detail_data = details_by_id.get(item_id) if item_id else None
                 allergens, is_vegetarian, is_vegan = _extract_allergens_and_diet(detail_data)
+                extracted = _extract_nutrition_from_detail(detail_data)
 
-                if detail_data:
-                    serving_size = (detail_data.get('ServingSize') or '').strip() or 'N/A'
-                    ingredients = (detail_data.get('Ingredients') or '').strip() or 'N/A'
-
-                    nutrients = detail_data.get('Nutrients') or []
-                    if nutrients:
-                        has_api_nutrients = True
-                    for n in nutrients:
-                        n_name = (n.get('Name') or '').lower()
-                        n_val = _parse_numeric_value(n.get('Value'))
-                        if 'calorie' in n_name:
-                            calories = n_val
-                        elif 'protein' in n_name:
-                            protein = n_val
-                        elif 'carbohydrate' in n_name:
-                            carbs = n_val
-                        elif n_name in ('total fat', 'fat'):
-                            fat = n_val
-                        elif 'sugar' in n_name:
-                            sugar = max(sugar, n_val)
+                calories = extracted['calories']
+                protein = extracted['protein']
+                carbs = extracted['carbs']
+                fat = extracted['fat']
+                sugar = extracted['sugar']
+                added_sugar = extracted['added_sugar']
+                serving_size = extracted['serving_size']
+                ingredients = extracted['ingredients']
+                has_api_nutrients = extracted['has_api_nutrients']
+                nutrition_ready = extracted['nutrition_ready']
+                is_bulk_serving = extracted['is_bulk_serving']
 
                 used_fallback = False
-                if not has_api_nutrients or str(serving_size).strip().upper() == 'N/A':
+                if not has_api_nutrients or (calories == 0.0 and protein == 0.0 and carbs == 0.0 and fat == 0.0):
                     fallback = _match_fallback_macro(item_name)
                     if fallback:
                         calories = fallback['calories']
@@ -1191,6 +1351,8 @@ def fetch_detailed_purdue_menu(location: str, target_date: Optional[str] = None)
                         sugar = fallback['sugar']
                         if ingredients == 'N/A':
                             ingredients = fallback['ingredients']
+                        if str(serving_size).strip().upper() in ('N/A', '', 'NONE') and fallback.get('serving_size'):
+                            serving_size = fallback['serving_size']
                         used_fallback = True
 
                 base_record = {
@@ -1203,16 +1365,20 @@ def fetch_detailed_purdue_menu(location: str, target_date: Optional[str] = None)
                     'end_time': end_time,
                     'station': station_name,
                     'name': item_name,
+                    'serving_size': serving_size,
                     'calories': round(calories, 1),
                     'protein': round(protein, 1),
                     'carbs': round(carbs, 1),
                     'fat': round(fat, 1),
                     'sugar': round(sugar, 1),
+                    'added_sugar': round(added_sugar, 1) if added_sugar is not None else None,
                     'ingredients': ingredients,
                     'allergens': allergens,
                     'is_vegetarian': is_vegetarian,
                     'is_vegan': is_vegan,
                     'used_fallback': used_fallback,
+                    'nutrition_ready': nutrition_ready,
+                    'is_bulk_serving': is_bulk_serving,
                 }
 
                 normalized_items.append(base_record)
@@ -1221,7 +1387,7 @@ def fetch_detailed_purdue_menu(location: str, target_date: Optional[str] = None)
 
 
 _IN_MEMORY_DAILY_MENU_CACHE: dict[tuple[str, tuple[str, ...]], list[dict]] = {}
-MENU_CACHE_VERSION = 2
+MENU_CACHE_VERSION = 3
 
 
 def get_daily_menus(
@@ -1559,13 +1725,17 @@ def filter_open_locations(
 # MODULE 4: DIETARY FILTERS, INGREDIENT CERTAINTY & MODE FOOD QUALITY
 # ==============================================================================
 
-def _is_special_order_item(item: dict) -> bool:
+def _is_special_order_item(item: dict, active_filters: Optional[list[str]] = None) -> bool:
     station_lower = (item.get('station') or '').lower().strip()
     name_lower = (item.get('name') or '').lower().strip()
 
-    if any(marker in station_lower for marker in SPECIAL_ORDER_STATION_MARKERS):
-        return True
     if any(marker in name_lower for marker in SPECIAL_ORDER_ITEM_MARKERS):
+        return True
+    if any(marker in station_lower for marker in SPECIAL_ORDER_STATION_MARKERS):
+        if active_filters and 'by request' in station_lower:
+            role = classify_food_item(item)
+            if role in ('sandwich', 'complete_entree', 'protein_entree', 'pasta_entree', 'bowl') and item.get('protein', 0.0) >= 8.0:
+                return False
         return True
     return False
 
@@ -1694,9 +1864,10 @@ def _passes_dietary_filters(item: dict, dietary_filters: list[str]) -> bool:
         is_veg = item.get('is_vegetarian')
         if is_veg is False:
             return False
-        if is_veg is None:
-            if any(re.search(rf'\b{re.escape(m)}s?\b', meat_check_text) for m in MEAT_SEAFOOD_KEYWORDS):
-                return False
+        if allergens & {'shellfish', 'crustacean shellfish', 'fish'}:
+            return False
+        if any(re.search(rf'\b{re.escape(m)}s?\b', meat_check_text) for m in MEAT_SEAFOOD_KEYWORDS):
+            return False
 
     if 'vegan' in active:
         is_vegan = item.get('is_vegan')
@@ -1704,9 +1875,9 @@ def _passes_dietary_filters(item: dict, dietary_filters: list[str]) -> bool:
             return False
         if allergens & {'milk', 'dairy', 'eggs', 'egg', 'shellfish', 'crustacean shellfish', 'fish'}:
             return False
-        if is_vegan is None and 'vegan' not in name_lower:
-            if any(re.search(rf'\b{re.escape(m)}s?\b', meat_check_text) for m in MEAT_SEAFOOD_KEYWORDS):
-                return False
+        if any(re.search(rf'\b{re.escape(m)}s?\b', meat_check_text) for m in MEAT_SEAFOOD_KEYWORDS):
+            return False
+        if is_vegan is not True and 'vegan' not in name_lower:
             if any(re.search(rf'\b{re.escape(a)}s?\b', dairy_check_text) for a in ANIMAL_BYPRODUCT_KEYWORDS):
                 return False
 
@@ -1724,9 +1895,9 @@ def _is_dessert_item(name_lower: str) -> bool:
 
 
 def _is_whole_fruit(name_lower: str) -> bool:
-    if any(d in name_lower for d in DESSERT_KEYWORDS + NON_WHOLE_FRUIT_MARKERS):
+    if _has_word(name_lower, DESSERT_KEYWORDS + NON_WHOLE_FRUIT_MARKERS):
         return False
-    return any(fr in name_lower for fr in WHOLE_FRUIT_KEYWORDS)
+    return _has_word(name_lower, WHOLE_FRUIT_KEYWORDS)
 
 
 def _is_standalone_condiment(item: dict) -> bool:
@@ -1736,12 +1907,19 @@ def _is_standalone_condiment(item: dict) -> bool:
     if any(k in station_lower for k in ['condiment', 'topping', 'dressing']):
         return True
 
-    entree_contexts = (
+    entree_wrappers = (
         SANDWICH_ENTREE_MARKERS
         + COMPLETE_ENTREE_MARKERS
         + PASTA_ENTREE_MARKERS
         + BOWL_ENTREE_MARKERS
         + BREAKFAST_ENTREE_MARKERS
+    )
+    if not any(re.search(rf'\b{re.escape(m)}\b', name_lower) for m in entree_wrappers):
+        if any(re.search(rf'\b{re.escape(gk)}s?\b', name_lower) for gk in GARNISH_TOPPING_KEYWORDS):
+            return True
+
+    entree_contexts = (
+        entree_wrappers
         + [
             'chicken', 'beef', 'steak', 'pork', 'salmon', 'fish', 'shrimp',
             'turkey', 'tofu', 'tempeh', 'meatball', 'wings', 'wing', 'ribs',
@@ -2016,6 +2194,7 @@ def evaluate_item_health(
     item: dict,
     health_intensity: str,
     narrow_breadth: bool = False,
+    active_filters: Optional[list[str]] = None,
 ) -> tuple[bool, float, str]:
     """
     Evaluates individual item eligibility and returns (allowed, raw_quality_score, explanation).
@@ -2038,10 +2217,12 @@ def evaluate_item_health(
         certainty = 'verified_whole_food'
         item['_certainty'] = 'verified_whole_food'
 
-    if _is_special_order_item(item):
+    if _is_special_order_item(item, active_filters=active_filters):
         return False, 0.0, 'Excluded: custom ticket'
-    if name_lower in STATION_HEADER_NAMES:
+    if _is_station_header(item):
         return False, 0.0, 'Excluded: station header'
+    if item.get('is_bulk_serving') and item.get('calories', 0.0) <= 5.0 and item.get('protein', 0.0) < 1.0:
+        return False, 0.0, 'Excluded: bulk serving size without single-serving nutrition'
     if _is_standalone_bakery(item) and any(b in name_lower for b in ['hamburger bun', 'hot dog bun', 'sesame bun', 'wheat bun', 'white bun', 'bun', 'buns']):
         return False, 0.0, 'Excluded: standalone bun'
 
@@ -2050,6 +2231,8 @@ def evaluate_item_health(
         return False, 0.0, 'Excluded: refined sugar topping'
     if name_lower in ('crushed red pepper', 'salt', 'black pepper', 'seasoning', 'water', 'ice', 'tea', 'black coffee', 'vinegar'):
         return False, 0.0, 'Negligible macro contribution: standalone spice / beverage'
+    if item.get('calories', 0.0) <= 5.0 and item.get('protein', 0.0) < 1.0 and not item.get('is_staple'):
+        return False, 0.0, 'Negligible macro contribution: zero-calorie filler or missing nutrition'
 
     is_condiment = _is_standalone_condiment(item)
     is_dip = _is_dip_or_condiment(item) and not is_condiment
@@ -2059,10 +2242,19 @@ def evaluate_item_health(
         re.search(rf'\b{re.escape(oil)}s?\b', combined_text) for oil in SEED_OILS
     )
     has_sugar_marker = any(s in combined_text for s in HIGH_SUGAR_ADDITIVES)
+    added_sugar_val = item.get('added_sugar')
+    total_sugar_val = item.get('sugar', 0.0)
+    protein_val = item.get('protein', 0.0)
+    has_generic_sugar_ing = (ing_lower.startswith('sugar') or ', sugar' in ing_lower) and (
+        (added_sugar_val is not None and added_sugar_val > 3.0)
+        or total_sugar_val > 4.0
+        or (protein_val < 8.0 and total_sugar_val > 2.0)
+    )
     has_strict_refined_ing = (
         any(s in ing_lower for s in STRICT_REFINED_SUGAR_INGREDIENTS)
         or any(s in name_lower for s in ('powdered sugar', 'pancake syrup', 'waffle topping', 'icing', 'frosting', 'glaze'))
-        or (ing_lower.startswith('sugar') or ', sugar' in ing_lower or 'corn syrup' in ing_lower)
+        or 'corn syrup' in ing_lower
+        or has_generic_sugar_ing
     )
     is_deep_fried = any(f in combined_text for f in DEEP_FRIED_MARKERS)
     has_dye = any(d in combined_text for d in ARTIFICIAL_DYES)
@@ -2363,7 +2555,7 @@ def classify_food_item(item: dict) -> str:
     name_lower = raw_name.lower()
     ing_lower = (item.get('ingredients') or '').lower()
 
-    if name_lower in STATION_HEADER_NAMES:
+    if _is_station_header(item):
         return 'exclude'
 
     if _is_dessert_item(name_lower):
@@ -2390,7 +2582,7 @@ def classify_food_item(item: dict) -> str:
         return 'protein_entree'
 
     if any(re.search(rf'\b{re.escape(m)}\b', clean_name) for m in SANDWICH_ENTREE_MARKERS):
-        if 'breakfast' in clean_name or 'egg' in clean_name:
+        if 'breakfast' in clean_name or _has_word(clean_name, ('egg',)):
             return 'breakfast_entree'
         return 'sandwich'
 
@@ -2451,7 +2643,10 @@ def classify_food_item(item: dict) -> str:
     return 'side'
 
 
-def _has_real_protein_entree_anchor(slots: list[tuple[str, dict]]) -> bool:
+def _has_real_protein_entree_anchor(
+    slots: list[tuple[str, dict]],
+    active_filters: Optional[list[str]] = None,
+) -> bool:
     anchor_roles = {
         'protein_entree', 'sandwich', 'complete_entree',
         'pasta_entree', 'bowl', 'breakfast_entree', 'composed_salad'
@@ -2459,6 +2654,16 @@ def _has_real_protein_entree_anchor(slots: list[tuple[str, dict]]) -> bool:
     for _, it in slots:
         role = it.get('_role')
         if role in anchor_roles and it.get('protein', 0.0) >= 10.0:
+            return True
+
+    if active_filters and 'vegan' in {f.strip().lower() for f in active_filters if f}:
+        tot_pro = sum(it.get('protein', 0.0) for _, it in slots)
+        has_plant_anchor = any(
+            (_is_plant_veg_anchor(it) and it.get('protein', 0.0) >= 6.0)
+            or it.get('_role') in ('sandwich', 'complete_entree', 'pasta_entree', 'bowl')
+            for _, it in slots
+        )
+        if has_plant_anchor and tot_pro >= 12.0:
             return True
     return False
 
@@ -2470,10 +2675,12 @@ def _meets_minimum_meal_floor(
     health_intensity: str,
     slots: Optional[list[tuple[str, dict]]] = None,
     template_name: str = '',
+    active_filters: Optional[list[str]] = None,
 ) -> bool:
     tier = health_intensity.strip().lower()
     pro = totals.get('protein', 0.0)
     cal = totals.get('calories', 0.0)
+    is_vegan_mode = bool(active_filters and 'vegan' in {f.strip().lower() for f in active_filters if f})
 
     items = [it for _, it in slots] if slots else []
     is_breakfast = (
@@ -2481,12 +2688,14 @@ def _meets_minimum_meal_floor(
         or any(
             it.get('_role') == 'breakfast_entree'
             or it.get('_cuisine') == 'breakfast'
-            or any(b in it.get('name', '').lower() for b in ('egg', 'oatmeal', 'pancake', 'waffle', 'frittata', 'omelet'))
+            or _has_word(it.get('name', '').lower(), ('egg', 'oatmeal', 'pancake', 'waffle', 'frittata', 'omelet', 'omelette'))
             for it in items
         )
     )
 
     if is_breakfast:
+        if is_vegan_mode:
+            return pro >= 10.0 and cal >= 200.0
         if tier == 'extreme':
             return pro >= 14.0 and cal >= 200.0
         if dri_enabled and per_meal:
@@ -2494,6 +2703,9 @@ def _meets_minimum_meal_floor(
             min_cal = max(per_meal.get('calories', 300.0) * 0.50, 200.0)
             return pro >= min_pro and cal >= min_cal
         return pro >= 14.0 and cal >= 240.0
+
+    if is_vegan_mode:
+        return pro >= 12.0 and cal >= 260.0
 
     if tier == 'extreme':
         return pro >= 18.0 and cal >= 240.0
@@ -2747,9 +2959,16 @@ def _generate_assembly_instructions(slots: list[tuple[str, dict]], location: str
 
 def _generate_pure_health_combo_title(items: list[dict]) -> str:
     names = [it['name'].lower() for it in items]
+    real_proteins = [it for it in items if not it.get('is_staple') and it.get('protein', 0.0) >= 10.0]
+    if real_proteins:
+        real_pro = real_proteins[0]
+        partner = next((it for it in items if it is not real_pro and not _is_added_oil_or_fat(it)), None)
+        if partner:
+            return f"{_clean_food_short_name(real_pro['name'])} & {_clean_food_short_name(partner['name'])} Bowl"
+
     has_greens = any(any(g in n for g in ('spinach', 'romaine', 'greens', 'salad', 'lettuce', 'broccoli', 'kale')) for n in names)
     has_chicken = any('chicken' in n for n in names)
-    has_egg = any('egg' in n for n in names)
+    has_egg = any(_has_word(n, ('egg',)) for n in names)
     has_rice = any('rice' in n for n in names)
     has_oatmeal = any('oatmeal' in n for n in names)
     has_edamame = any('edamame' in n for n in names)
@@ -2888,7 +3107,7 @@ def _generate_pure_health_stacking_combos(pool: list[dict]) -> list[tuple[str, l
     # Spinach + Garbanzo + Eggs + Cucumbers + Olive Oil
     salad_greens = [it for it in eligible if any(g in it['name'].lower() for g in ('spinach', 'romaine', 'mesclun', 'lettuce'))]
     salad_legumes = [it for it in eligible if any(l in it['name'].lower() for l in ('garbanzo', 'chickpea', 'black bean', 'kidney bean'))]
-    salad_proteins = [it for it in proteins if any(e in it['name'].lower() for e in ('egg', 'chicken', 'tilapia', 'tofu', 'edamame'))]
+    salad_proteins = [it for it in proteins if _has_word(it['name'].lower(), ('egg', 'chicken', 'tilapia', 'tofu', 'edamame'))]
     salad_cucumbers = [it for it in eligible if any(k in it['name'].lower() for k in ('cucumber', 'tomato', 'carrot', 'broccoli'))]
 
     if salad_greens and (salad_proteins or salad_legumes):
@@ -3201,7 +3420,7 @@ def _score_meal_completeness(slots: list[tuple[str, dict]], template_name: str) 
         or any(
             it.get('_role') == 'breakfast_entree'
             or it.get('_cuisine') == 'breakfast'
-            or any(b in it.get('name', '').lower() for b in ('egg', 'oatmeal', 'pancake', 'waffle', 'frittata', 'omelet'))
+            or _has_word(it.get('name', '').lower(), ('egg', 'oatmeal', 'pancake', 'waffle', 'frittata', 'omelet', 'omelette'))
             for it in items
         )
     )
@@ -3476,6 +3695,7 @@ def _evaluate_and_assemble_location_candidates(
     per_meal: Optional[dict],
     dri_enabled: bool,
     meal_goal: str,
+    active_filters: Optional[list[str]] = None,
 ) -> tuple[list[dict], list[dict]]:
     """
     Evaluates items for a single dining hall under strict or relaxed (`narrow_breadth`)
@@ -3486,7 +3706,7 @@ def _evaluate_and_assemble_location_candidates(
 
     for item in location_items:
         allowed, raw_quality_score, reason = evaluate_item_health(
-            item, health_intensity, narrow_breadth=narrow_breadth
+            item, health_intensity, narrow_breadth=narrow_breadth, active_filters=active_filters
         )
         if not allowed:
             continue
@@ -3538,7 +3758,7 @@ def _evaluate_and_assemble_location_candidates(
             continue
         seen_signatures.add(sig)
 
-        if tier_key != 'extreme' and not _has_real_protein_entree_anchor(slots):
+        if tier_key != 'extreme' and not _has_real_protein_entree_anchor(slots, active_filters=active_filters):
             continue
 
         if tier_key == 'extreme':
@@ -3566,7 +3786,7 @@ def _evaluate_and_assemble_location_candidates(
             'sugar': round(tot_sugar, 1),
         }
 
-        if not _meets_minimum_meal_floor(totals_obj, per_meal, dri_enabled, health_intensity, slots=slots, template_name=template_name):
+        if not _meets_minimum_meal_floor(totals_obj, per_meal, dri_enabled, health_intensity, slots=slots, template_name=template_name, active_filters=active_filters):
             continue
 
         if tier_key == 'extreme':
@@ -3632,6 +3852,7 @@ def build_optimal_plates(
             per_meal=per_meal,
             dri_enabled=dri_enabled,
             meal_goal=meal_goal,
+            active_filters=active_filters,
         )
         used_hall_relaxation = False
 
@@ -3643,6 +3864,7 @@ def build_optimal_plates(
                 per_meal=per_meal,
                 dri_enabled=dri_enabled,
                 meal_goal=meal_goal,
+                active_filters=active_filters,
             )
             if len(relaxed_candidates) > len(raw_scored_candidates):
                 pool = relaxed_pool
@@ -3735,11 +3957,18 @@ def build_optimal_plates(
             is_featured = _is_hot_court_entree(anchor_item, slot_item_objs)
 
             # Prioritize dining-hall-unique hot entrees over generic salad bar staple bowls
-            if tier_key not in ('extreme', 'low') and has_featured_hot_entree:
-                if is_featured:
-                    weighted_total += 7.0
-                elif is_generic_salad:
-                    weighted_total -= 6.0
+            if tier_key != 'low' and has_featured_hot_entree:
+                if tier_key == 'extreme':
+                    if is_featured:
+                        weighted_total += 6.0
+                    elif is_generic_salad:
+                        weighted_total -= 5.0
+                else:
+                    if is_featured:
+                        weighted_total += 7.0
+                    elif is_generic_salad:
+                        weighted_total -= 6.0
+            weighted_total = round(max(0.0, min(weighted_total, 100.0)), 1)
             meta = {
                 'item_names': {it['name'] for _, it in slots},
                 'anchor_name': anchor_item['name'],
@@ -3816,7 +4045,7 @@ def build_optimal_plates(
             )
             is_breakfast_stack = any(
                 it.get('_role') == 'breakfast_entree' or it.get('_cuisine') == 'breakfast'
-                or any(k in it['name'].lower() for k in ('egg', 'oatmeal', 'pancake', 'waffle', 'frittata', 'omelet'))
+                or _has_word(it['name'].lower(), ('egg', 'oatmeal', 'pancake', 'waffle', 'frittata', 'omelet', 'omelette'))
                 for _, it in slots
             )
 
@@ -3851,6 +4080,14 @@ def build_optimal_plates(
 
             formatted_items = []
             for role_label, it in slots:
+                item_combined = f"{it.get('name', '')} {it.get('ingredients', '')}".lower()
+                item_clean = (
+                    it.get('_certainty') in ('verified', 'verified_whole_food')
+                    and not any(re.search(rf'\b{re.escape(oil)}s?\b', item_combined) for oil in SEED_OILS)
+                    and not any(f in item_combined for f in DEEP_FRIED_MARKERS)
+                    and not any(d in item_combined for d in ARTIFICIAL_DYES)
+                    and not _is_dessert_item(it.get('name', '').lower())
+                )
                 formatted_items.append({
                     'role': role_label,
                     'food_type': it['_role'],
@@ -3860,11 +4097,24 @@ def build_optimal_plates(
                     'protein': round(it['protein'], 1),
                     'carbs': round(it['carbs'], 1),
                     'fat': round(it['fat'], 1),
+                    'sugar': round(it.get('sugar', 0.0), 1),
                     'allergens': it.get('allergens', []),
                     'ingredient_certainty': it['_certainty'],
+                    'is_clean_ingredient': bool(item_clean),
                     'used_fallback': it['used_fallback'],
                     'reason': it['_health_reason'],
                 })
+
+            clean_totals = {
+                'calories': round(sum(fi['calories'] for fi in formatted_items), 1),
+                'protein': round(sum(fi['protein'] for fi in formatted_items), 1),
+                'carbs': round(sum(fi['carbs'] for fi in formatted_items), 1),
+                'fat': round(sum(fi['fat'] for fi in formatted_items), 1),
+                'sugar': round(sum(fi.get('sugar', 0.0) for fi in formatted_items), 1),
+            }
+            macro_split = _compute_macro_split(
+                clean_totals['protein'], clean_totals['carbs'], clean_totals['fat']
+            )
 
             formatted_combos.append({
                 'combo_id': f"{location.lower().replace(' ', '_')}_{idx}",
@@ -3873,7 +4123,7 @@ def build_optimal_plates(
                 'score': round(score_val, 1),
                 'score_breakdown': breakdown,
                 'items': formatted_items,
-                'totals': totals_obj,
+                'totals': clean_totals,
                 'macro_split': macro_split,
                 'is_seed_oil_free': is_seed_oil_free,
                 'is_salad_builder': bool(assembly_instructions),
@@ -3918,6 +4168,7 @@ def build_optimal_plates(
                 # Promote distinct alternative combo to position 0 for this hall
                 combos[0], combos[alt_idx] = combos[alt_idx], combos[0]
                 top_c = combos[0]
+                rec['score'] = top_c['score']
                 rec['items'] = top_c['items']
                 rec['totals'] = top_c['totals']
                 anchor_sig = tuple(sorted(it['name'].lower() for it in top_c['items'][:2]))
